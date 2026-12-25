@@ -1,5 +1,6 @@
 // واجهة مسؤول المؤسسة؛ تنظم التبويبات وإجراءات الحساب والتنقل.
 import 'package:material_ui/material_ui.dart';
+import 'package:fix_my_city_application/core/utilities/getters.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:fix_my_city_application/features/home/presentation/screens/profile_screen.dart';
@@ -50,7 +51,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
     Map<String, dynamic> row, {
     List<String> history = const [],
   }) {
-    final label = shared.reportStatusLabel(row['status']);
+    final label = Getters.reportStatusLabel(row['status']);
     return SampleReport(
       id: row['id'].toString(),
       trackingNumber: row['trackingNumber']?.toString(),
@@ -110,7 +111,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
       final detail = await _repository.details(report.id);
       final history = await _repository.history(report.id);
       int? potentialCount;
-      if (shared.reportStatusLabel(detail['status']) == 'جديد' &&
+      if (Getters.reportStatusLabel(detail['status']) == 'جديد' &&
           detail['linkedToReportId'] == null && (int.tryParse('${detail['linkedReportsCount']}') ?? 0) == 0) {
         try {
           potentialCount = (await _repository.potentialDuplicates(report.id)).length;
@@ -125,7 +126,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
           history: history
               .map(
                 (row) =>
-                    '${row['actionDate']} · ${shared.reportStatusLabel(row['newStatus'])} · ${row['updateNotes'] ?? ''}',
+                    '${row['actionDate']} · ${Getters.reportStatusLabel(row['newStatus'])} · ${row['updateNotes'] ?? ''}',
               )
               .toList(),
         );
