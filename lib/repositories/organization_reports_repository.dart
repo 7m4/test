@@ -1,3 +1,4 @@
+import 'package:fix_my_city_application/core/utilities/getters.dart';
 import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
 class OrganizationReportRepository {
   const OrganizationReportRepository();
@@ -18,10 +19,9 @@ class OrganizationReportRepository {
   }
   Future<void> review(String id,String parentId,bool duplicate) async=>_find(id).actionHistory.add(duplicate?'تم تأكيد البلاغ المكرر مع $parentId.':'تم رفض اقتراح التكرار مع $parentId.');
   Future<void> unlink(String id,String notes) async=>_find(id).actionHistory.add('تم فك الربط: ${notes.trim()}');
-  Future<void> updateStatus(String id,int status,String notes) async {final r=_find(id);r.status=_statusLabel(status);r.lastUpdated='تم التحديث محلياً';r.actionHistory.add('تم تحديث الحالة إلى ${r.status}. ${notes.trim()}');}
+  Future<void> updateStatus(String id,int status,String notes) async {final r=_find(id);r.status=Getters.reportStatusLabel(status);r.lastUpdated='تم التحديث محلياً';r.actionHistory.add('تم تحديث الحالة إلى ${r.status}. ${notes.trim()}');}
   Future<void> transfer(String id,int organizationId,int issueTypeId,String notes) async {final r=_find(id);r.department=organizationId==2?'قسم النظافة':'مديرية الأشغال العامة';r.actionHistory.add('تم تحويل البلاغ محلياً. ${notes.trim()}');}
   SampleReport _find(String id)=>EmployeeReportsData.reports.where((r)=>r.id==id).firstOrNull??(throw StateError('البلاغ غير موجود في البيانات التجريبية.'));
   Map<String,dynamic> _toMap(SampleReport r)=>{'id':r.id,'trackingNumber':r.trackingNumber??r.id,'title':r.title,'description':r.description,'location':r.location,'area':r.area,'landmark':r.landmark,'date':r.date,'issueType':r.category,'issueTypeName':r.category,'issueTypeId':1,'organizationName':r.department,'department':r.department,'status':r.status,'statusCode':_statusCode(r.status),'attachments':[]};
-  int _statusCode(String s)=>switch(s){'بانتظار الموافقة'=>0,'جديد'=>1,'قيد العمل'=>3,'تم الحل'=>4,'مرفوض'=>5,_=>0};
-  String _statusLabel(int s)=>switch(s){1=>'جديد',3=>'قيد العمل',4=>'تم الحل',5=>'مرفوض',_=>'بانتظار الموافقة'};
+  int _statusCode(String status) => Getters.reportStatusId(status) ?? 0;
 }
