@@ -5,14 +5,13 @@ int? _regionId(dynamic value) {
  const names=['Amman','Zarqa','Irbid','Balqa','Madaba','Mafraq','Jerash','Ajloun','Karak','Tafilah','Maan','Aqaba'];
  final i=names.indexWhere((x)=>x.toLowerCase()=='$value'.toLowerCase());return i<0?null:i+1;
 }
-/// نموذج عرض تجريبي للجهة، وليس DTO مطابقاً للخادم.
-/// manager و active خصائص عرض مؤقتة؛ راجعها عند ربط DTOs المؤسسة.
+/// نموذج واجهة يجمع حقول OrganizationRowDto و OrganizationDetailsDto؛ ليس DTO منفرداً.
 class Department {
  const Department({required this.id,required this.name,required this.description,required this.manager,required this.active,required this.supportedIssuesCount,this.regions=const [],this.issues=const []});
  final int id; final String name; final String description;
- // قيمة اسم مدير واحدة مؤقتة؛ DTO المؤسسة يدعم قائمة المسؤولين.
+ // يقابل ManagerName في DTOs المؤسسة.
  final String manager;
- // حالة العرض الحالية غير موثقة في DTO المعتمد لهذه الواجهة.
+ // يقابل IsActive في OrganizationRowDto.
  final bool active;
  final int supportedIssuesCount; final List<int> regions; final List<ReportType> issues;
  factory Department.fromRow(Map<String,dynamic> row)=>Department(id:row['id'] as int,name:row['organizationName']?.toString()??'',description:row['organizationDescription']?.toString()??'',manager:row['managerName']?.toString()??'',active:row['isActive']==true,supportedIssuesCount:row['supportedIssuesCount'] as int? ??0);
