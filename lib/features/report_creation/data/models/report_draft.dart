@@ -1,3 +1,4 @@
+// نموذج حالة محلي لخطوات إنشاء البلاغ، وليس DTO مرسلاً أو مستقبلاً من الخادم.
 // طبقة البيانات ضمن إنشاء البلاغ؛ تحويل واسترجاع بيانات الميزة.
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
