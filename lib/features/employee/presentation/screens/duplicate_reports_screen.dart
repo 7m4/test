@@ -48,7 +48,7 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
     final children = parent == null ? await repo.duplicates(widget.report.id) : <Map<String, dynamic>>[];
     final currentStatus = shared.reportStatusLabel(details['status']);
     final potential = parent == null && children.isEmpty && currentStatus == 'جديد'
-        ? await repo.potentialDuplicates(widget.report.id) : <Map<String, dynamic>>[];
+        ? await repo.duplicates(widget.report.id) : <Map<String, dynamic>>[];
     return _DuplicateData(details, parent, children, potential);
   }
 
