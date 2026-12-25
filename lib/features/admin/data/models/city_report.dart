@@ -1,3 +1,4 @@
+// نموذج خريطة تجريبي للواجهة؛ لا يقابله DTO مستقل في الباك اند.
 class CityReport {
   final String id;
   final String title;
