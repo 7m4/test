@@ -1,11 +1,9 @@
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
-import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart'
-    as client;
 import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart'
     as emp;
+import 'package:fix_my_city_application/repositories/organization_reports_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NotificationRow extends StatelessWidget {
