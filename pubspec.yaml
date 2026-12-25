@@ -1,0 +1,54 @@
+name: fix_my_city_application
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+  flutter_svg: ^2.3.4
+  image_picker: ^1.1.2
+  geolocator: ^14.1.2
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/splash_logo.png
+    - assets/figma/report_creation/
+    - test_data/
+
+  fonts:
+      - family: Cairo
+        fonts:
+          - asset: assets/fonts/Cairo-ExtraLight.ttf
+            weight: 200
+          - asset: assets/fonts/Cairo-Light.ttf
+            weight: 300
+          - asset: assets/fonts/Cairo-Regular.ttf
+            weight: 400
+          - asset: assets/fonts/Cairo-Medium.ttf
+            weight: 500
+          - asset: assets/fonts/Cairo-SemiBold.ttf
+            weight: 600
+          - asset: assets/fonts/Cairo-Bold.ttf
+            weight: 700
+          - asset: assets/fonts/Cairo-ExtraBold.ttf
+            weight: 800
+          - asset: assets/fonts/Cairo-Black.ttf
+            weight: 900
