@@ -30,4 +30,3 @@ class ReportRepository {
  Future<ReportStatistics> getStatistics() async {final rows=await _allReports();final resolved=rows.where((r)=>r['status']=='تم الحل').length;final rejected=rows.where((r)=>r['status']=='مرفوض').length;final pending=rows.where((r)=>r['status']=='قيد المراجعة').length;return ReportStatistics(totalReports:rows.length,completedReports:resolved,rejectedReports:rejected,underreviewReports:pending,inprogressReports:rows.length-resolved-rejected-pending);}
  Future<List<Map<String,dynamic>>> _allReports() async {final samples=await TestDataLoader.loadList('reports.json');return [...LocalReportStore.reports,...samples.map((r)=>{...r,'trackingNumber':r['id'],'issueType':1,'organizationName':(r['organizationName']??'مديرية الأشغال العامة').toString(),'createdAt':r['date'],'attachments':[]})];}
 }
-String reportStatusLabel(dynamic status) => Getters.reportStatusLabel(status);
