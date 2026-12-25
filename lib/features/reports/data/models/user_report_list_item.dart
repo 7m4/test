@@ -1,4 +1,6 @@
 /// Model لقائمة بلاغات المواطن. organizationName نصي وفق تعديل DTO القادم.
+/// status تمثيل نصي محلي لقيمة ReportStatus الرقمية بعد تحويلها للعرض.
+/// Model لقائمة بلاغات المواطن. organizationName نصي وفق تعديل DTO القادم.
 class UserReportListItem {
  final String id;
  final String trackingNumber;
