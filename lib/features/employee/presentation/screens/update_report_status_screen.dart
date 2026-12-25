@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_application/core/utilities/getters.dart';
 import 'package:fix_my_city_application/core/theme/app_radius.dart';
 import 'package:fix_my_city_application/core/theme/app_sizes.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
@@ -65,7 +66,8 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
     }
     setState(() => _saving = true);
     try {
-      final status = {'جديد': 1, 'قيد العمل': 3, 'تم الحل': 4, 'مرفوض': 5}[_selectedStatus]!;
+      final status = Getters.reportStatusId(_selectedStatus!);
+      if (status == null) return;
       final notes = [_notesController.text.trim(),
         if (_requiresRejectionReason) _rejectionController.text.trim()]
         .where((value) => value.isNotEmpty).join('\n');
