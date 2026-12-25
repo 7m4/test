@@ -1,9 +1,9 @@
 // مراجعة البلاغات المحتمل تكرارها أو المرتبطة، وتحديث العلاقة باستخدام Repository.
 import 'package:material_ui/material_ui.dart';
+import 'package:fix_my_city_application/core/utilities/getters.dart';
 import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
 import 'package:fix_my_city_application/repositories/organization_reports_repository.dart';
-import 'package:fix_my_city_application/repositories/reports_repository.dart' as shared;
 import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart' as citizen;
 import 'package:fix_my_city_application/features/employee/presentation/widgets/duplicate_report_cards.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
@@ -46,7 +46,7 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
     // The server rejects GET /duplicates for a linked child. Only a primary
     // report has child reports; for a linked report show its parent instead.
     final children = parent == null ? await repo.duplicates(widget.report.id) : <Map<String, dynamic>>[];
-    final currentStatus = shared.reportStatusLabel(details['status']);
+    final currentStatus = Getters.reportStatusLabel(details['status']);
     final potential = parent == null && children.isEmpty && currentStatus == 'جديد'
         ? await repo.duplicates(widget.report.id) : <Map<String, dynamic>>[];
     return _DuplicateData(details, parent, children, potential);
@@ -58,7 +58,7 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
     description: row['description']?.toString() ?? '',
     location: row['latitude'] == null ? 'افتح التفاصيل لعرض الموقع' : '${row['latitude']}, ${row['longitude']}', area: '', landmark: '',
     date: row['createdAt']?.toString() ?? '', category: '', mapX: 0, mapY: 0,
-    status: shared.reportStatusLabel(row['status']), department: '',
+    status: Getters.reportStatusLabel(row['status']), department: '',
   );
 
   Future<void> _open(Map<String, dynamic> row, {bool review = false}) async {
@@ -110,14 +110,14 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
   }
 
   bool _canUnlink(Map<String, dynamic> row) =>
-      !const ['تم الحل', 'مرفوض'].contains(shared.reportStatusLabel(row['status']));
+      !const ['تم الحل', 'مرفوض'].contains(Getters.reportStatusLabel(row['status']));
 
   Widget _linkedTile(Map<String, dynamic> row, {bool isParent = false, Map<String, dynamic>? current}) {
     final unlinkRow = isParent ? current! : row;
     return Card(child: Column(children: [
       ListTile(
         title: Text(row['trackingNumber']?.toString() ?? ''),
-        subtitle: Text(shared.reportStatusLabel(row['status'])),
+        subtitle: Text(Getters.reportStatusLabel(row['status'])),
         trailing: const Icon(Icons.chevron_left),
         onTap: _busy ? null : () => _open(row),
       ),
@@ -156,7 +156,7 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
             if (data.children.isEmpty) const Text('لا توجد بلاغات مرتبطة.')
             else for (final child in data.children) _linkedTile(child),
             const SizedBox(height: AppSpacing.page),
-            if (data.parent == null && data.children.isEmpty && shared.reportStatusLabel(data.details['status']) == 'جديد') ...[
+            if (data.parent == null && data.children.isEmpty && Getters.reportStatusLabel(data.details['status']) == 'جديد') ...[
               const Text('بلاغات محتمل تكرارها', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppFontSizes.subtitle)),
               const Text('راجع البلاغ الأقدم أولاً قبل ربط البلاغ الحالي به.'),
               if (data.potential.isEmpty) const Text('لا توجد بلاغات محتمل تكرارها.')
