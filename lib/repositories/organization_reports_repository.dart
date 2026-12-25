@@ -16,7 +16,6 @@ class OrganizationReportRepository {
     final r=_find(id);
     return r.possibleDuplicateIds.map((x)=>EmployeeReportsData.reports.where((v)=>v.id==x).firstOrNull).whereType<SampleReport>().map(_toMap).toList();
   }
-  Future<List<Map<String,dynamic>>> potentialDuplicates(String id)=>duplicates(id);
   Future<void> review(String id,String parentId,bool duplicate) async=>_find(id).actionHistory.add(duplicate?'تم تأكيد البلاغ المكرر مع $parentId.':'تم رفض اقتراح التكرار مع $parentId.');
   Future<void> unlink(String id,String notes) async=>_find(id).actionHistory.add('تم فك الربط: ${notes.trim()}');
   Future<void> updateStatus(String id,int status,String notes) async {final r=_find(id);r.status=_statusLabel(status);r.lastUpdated='تم التحديث محلياً';r.actionHistory.add('تم تحديث الحالة إلى ${r.status}. ${notes.trim()}');}
