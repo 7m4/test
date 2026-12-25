@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:latlong2/latlong.dart';
 import 'package:fix_my_city_application/core/testing/local_report_store.dart';
+import 'package:fix_my_city_application/core/utilities/getters.dart';
 import 'package:fix_my_city_application/core/testing/test_data_loader.dart';
 import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
 import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
@@ -29,4 +30,4 @@ class ReportRepository {
  Future<ReportStatistics> getStatistics() async {final rows=await _allReports();final resolved=rows.where((r)=>r['status']=='تم الحل').length;final rejected=rows.where((r)=>r['status']=='مرفوض').length;final pending=rows.where((r)=>r['status']=='قيد المراجعة').length;return ReportStatistics(totalReports:rows.length,completedReports:resolved,rejectedReports:rejected,underreviewReports:pending,inprogressReports:rows.length-resolved-rejected-pending);}
  Future<List<Map<String,dynamic>>> _allReports() async {final samples=await TestDataLoader.loadList('reports.json');return [...LocalReportStore.reports,...samples.map((r)=>{...r,'trackingNumber':r['id'],'issueType':1,'organizationName':(r['organizationName']??'مديرية الأشغال العامة').toString(),'createdAt':r['date'],'attachments':[]})];}
 }
-String reportStatusLabel(dynamic status) {switch(status.toString().toLowerCase()){case '0':case 'underreview':case 'قيد المراجعة':return 'بانتظار الموافقة';case '1':case 'new':return 'جديد';case '3':case 'inprogress':case 'قيد العمل':return 'قيد التنفيذ';case '4':case 'resolved':return 'تم الحل';case '5':case 'rejected':return 'مرفوض';default:return 'غير معروف';}}
+String reportStatusLabel(dynamic status) => Getters.reportStatusLabel(status);
