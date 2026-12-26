@@ -1,4 +1,3 @@
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
 import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/widgets/app_card.dart';
 import 'package:fix_my_city_application/core/widgets/status_chip.dart';
