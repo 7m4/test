@@ -4,15 +4,14 @@ import 'package:fix_my_city_application/core/theme/app_spacing.dart';
 import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_application/core/utilities/getters.dart';
 import 'package:fix_my_city_application/core/widgets/status_chip.dart';
-import 'package:fix_my_city_application/repositories/reports_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReportHistoryRow extends StatelessWidget {
   final int status;
   final String date;
-  final String? Note;
+  final String? note;
 
-  const new({super.key, required this.status, required this.date, this.Note});
+  const new({super.key, required this.status, required this.date, this.note});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +24,7 @@ class ReportHistoryRow extends StatelessWidget {
             children: [
               Text(date, style: AppTextStyles.reportLabel),
               StatusChip(
-                status: reportStatusLabel(status),
+                status: Getters.reportStatusLabel(status),
                 textColor: color,
                 backgroundColor: background,
               ),
@@ -54,7 +53,7 @@ class ReportHistoryRow extends StatelessWidget {
                     ),
                     SizedBox(height: AppSpacing.gap3),
                     Text(
-                      Note ?? "لا توجد ملاحظات",
+                      note ?? "لا توجد ملاحظات",
                       style: const TextStyle(
                         color: AppColors.navy,
                         fontWeight: FontWeight.w600,
