@@ -10,10 +10,12 @@ class OrganizationReportRepository {
     int? issueTypeId,
   }) async {
     var rows = EmployeeReportsData.reports.map(_toMap).toList();
-    if (status != null)
+    if (status != null) {
       rows = rows.where((r) => r['statusCode'] == status).toList();
-    if (issueTypeId != null)
+    }
+    if (issueTypeId != null) {
       rows = rows.where((r) => r['issueTypeId'] == issueTypeId).toList();
+    }
     return rows.skip((page - 1) * size).take(size).toList();
   }
 
