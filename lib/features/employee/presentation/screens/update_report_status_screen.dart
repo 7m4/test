@@ -87,9 +87,10 @@ class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
         _requiresRejectionReason ? _rejectionController.text.trim() : '',
       );
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
