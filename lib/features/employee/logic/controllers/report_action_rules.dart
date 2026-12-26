@@ -1,8 +1,9 @@
-// منطق العمل ضمن مسؤول المؤسسة؛ فصل العمليات عن بناء الواجهة.
+// قواعد التحقق الخاصة بإجراءات البلاغات.
+import 'package:fix_my_city_application/core/utilities/validators.dart';
 class ReportActionRules {
   ReportActionRules._();
   static bool requiresRejectionReason(String status) => status == 'مرفوض';
   static bool validStatusReason(String status, String reason) =>
-      !requiresRejectionReason(status) || reason.trim().isNotEmpty;
-  static bool validTransferReason(String reason) => reason.trim().isNotEmpty;
+      !requiresRejectionReason(status) || Validators.hasValue(reason);
+  static bool validTransferReason(String reason) => Validators.hasValue(reason);
 }
