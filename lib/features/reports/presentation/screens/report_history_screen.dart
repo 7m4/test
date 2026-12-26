@@ -58,6 +58,7 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
           );
         }
         final records = snapshot.data ?? [];
+        debugPrint('History records: $records');
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.page),
           children: [
@@ -74,7 +75,7 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
                 child: AppCard(
                   child: ReportHistoryRow(
                     date: record['actionDate']?.toString() ?? '-',
-                    status: record['newStatus'],
+                    status: record['newStatus'] as int,
                     note:
                         record['updateNotes']?.toString() ?? 'لا توجد ملاحظات',
                   ),

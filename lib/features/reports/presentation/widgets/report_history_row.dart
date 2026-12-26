@@ -16,57 +16,55 @@ class ReportHistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var (color, background) = Getters.getChipColorByStatusId(status);
-    return Expanded(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(date, style: AppTextStyles.reportLabel),
+            StatusChip(
+              status: Getters.reportStatusLabel(status),
+              textColor: color,
+              backgroundColor: background,
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.gap10),
+        Container(
+          padding: EdgeInsets.all(AppSpacing.gap7),
+          decoration: (status == 4)
+              ? BoxDecoration(
+                  color: AppColors.errorLight,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                )
+              : null,
+          child: Row(
             children: [
-              Text(date, style: AppTextStyles.reportLabel),
-              StatusChip(
-                status: Getters.reportStatusLabel(status),
-                textColor: color,
-                backgroundColor: background,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "الملاحظات:",
+                    style: const TextStyle(
+                      color: AppColors.text,
+                      fontSize: AppFontSizes.bodySmall,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.gap3),
+                  Text(
+                    note ?? "لا توجد ملاحظات",
+                    style: const TextStyle(
+                      color: AppColors.navy,
+                      fontWeight: FontWeight.w600,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          SizedBox(height: AppSpacing.gap10),
-          Container(
-            padding: EdgeInsets.all(AppSpacing.gap7),
-            decoration: (status == 4)
-                ? BoxDecoration(
-                    color: AppColors.errorLight,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  )
-                : null,
-            child: Row(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "الملاحظات:",
-                      style: const TextStyle(
-                        color: AppColors.text,
-                        fontSize: AppFontSizes.bodySmall,
-                      ),
-                    ),
-                    SizedBox(height: AppSpacing.gap3),
-                    Text(
-                      note ?? "لا توجد ملاحظات",
-                      style: const TextStyle(
-                        color: AppColors.navy,
-                        fontWeight: FontWeight.w600,
-                        height: 1.6,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

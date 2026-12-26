@@ -11,6 +11,7 @@ import 'package:fix_my_city_ui/features/admin/presentation/screens/report_type_f
 import 'package:fix_my_city_ui/features/admin/presentation/screens/report_types_screen.dart';
 import 'package:fix_my_city_ui/features/admin/presentation/screens/reports_map_screen.dart';
 import 'package:fix_my_city_ui/features/home/presentation/screens/profile_screen.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/screens/report_details_screen.dart';
 
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key, this.repository = const AdminRepository()});
@@ -43,6 +44,14 @@ class _AdminShellState extends State<AdminShell> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  void _openReportDetails(CityReport report) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ReportDetailsScreen(report: {'id': report.id}),
+      ),
+    );
   }
 
   // تحميل الأقسام من الخادم
@@ -283,13 +292,234 @@ class _AdminShellState extends State<AdminShell> {
       ),
 
       // خريطة البلاغات
-      const ReportsMapScreen(
-        reports: [],
-        departments: [],
-        onReportTap: null,
-        available: false,
-      ),
+      // const ReportsMapScreen(
+      //   reports: [],
+      //   departments: [],
+      //   onReportTap: null,
+      //   available: false,
+      // ),
+      ReportsMapScreen(
+        reports: [
+          // عمان - تجمع 5 بلاغات
+          CityReport(
+            'FMC-1001',
+            'حفرة في الطريق',
+            'قسم الطرق',
+            'قيد التنفيذ',
+            'عمان - الجبيهة',
+            '2026/12/26',
+            latitude: 32.0250,
+            longitude: 35.8750,
+          ),
+          CityReport(
+            'FMC-1002',
+            'تراكم النفايات',
+            'قسم النظافة',
+            'بانتظار الموافقة',
+            'عمان - الجبيهة',
+            '2026/12/25',
+            latitude: 32.0252,
+            longitude: 35.8753,
+          ),
+          CityReport(
+            'FMC-1003',
+            'عطل في إنارة الشارع',
+            'قسم الإنارة',
+            'تم الحل',
+            'عمان - الجبيهة',
+            '2026/12/24',
+            latitude: 32.0254,
+            longitude: 35.8755,
+          ),
+          CityReport(
+            'FMC-1004',
+            'تسرب مياه',
+            'قسم المياه',
+            'قيد التنفيذ',
+            'عمان - الجبيهة',
+            '2026/12/23',
+            latitude: 32.0256,
+            longitude: 35.8752,
+          ),
+          CityReport(
+            'FMC-1005',
+            'تلف الرصيف',
+            'قسم الطرق',
+            'بانتظار الموافقة',
+            'عمان - الجبيهة',
+            '2026/12/22',
+            latitude: 32.0258,
+            longitude: 35.8756,
+          ),
 
+          // عمان - بلاغ منفرد
+          CityReport(
+            'FMC-1006',
+            'عطل في إنارة الشارع',
+            'قسم الإنارة',
+            'تم الحل',
+            'عمان - عبدون',
+            '2026/12/26',
+            latitude: 31.9450,
+            longitude: 35.8930,
+          ),
+
+          // الزرقاء - تجمع 4 بلاغات
+          CityReport(
+            'FMC-1007',
+            'حفرة في الطريق',
+            'قسم الطرق',
+            'قيد التنفيذ',
+            'الزرقاء - وسط المدينة',
+            '2026/12/26',
+            latitude: 32.0728,
+            longitude: 36.0880,
+          ),
+          CityReport(
+            'FMC-1008',
+            'تراكم النفايات',
+            'قسم النظافة',
+            'بانتظار الموافقة',
+            'الزرقاء - وسط المدينة',
+            '2026/12/25',
+            latitude: 32.0730,
+            longitude: 36.0882,
+          ),
+          CityReport(
+            'FMC-1009',
+            'تسرب مياه',
+            'قسم المياه',
+            'تم الحل',
+            'الزرقاء - وسط المدينة',
+            '2026/12/24',
+            latitude: 32.0732,
+            longitude: 36.0884,
+          ),
+          CityReport(
+            'FMC-1010',
+            'تلف إشارة مرورية',
+            'قسم الطرق',
+            'قيد التنفيذ',
+            'الزرقاء - وسط المدينة',
+            '2026/12/23',
+            latitude: 32.0734,
+            longitude: 36.0881,
+          ),
+
+          // الزرقاء - بلاغ منفرد
+          CityReport(
+            'FMC-1011',
+            'تراكم النفايات',
+            'قسم النظافة',
+            'تم الحل',
+            'الزرقاء الجديدة',
+            '2026/12/26',
+            latitude: 32.0920,
+            longitude: 36.1000,
+          ),
+
+          // إربد - تجمع 4 بلاغات
+          CityReport(
+            'FMC-1012',
+            'حفرة في الطريق',
+            'قسم الطرق',
+            'بانتظار الموافقة',
+            'إربد - شارع الجامعة',
+            '2026/12/26',
+            latitude: 32.5390,
+            longitude: 35.8540,
+          ),
+          CityReport(
+            'FMC-1013',
+            'عطل في الإنارة',
+            'قسم الإنارة',
+            'قيد التنفيذ',
+            'إربد - شارع الجامعة',
+            '2026/12/25',
+            latitude: 32.5392,
+            longitude: 35.8542,
+          ),
+          CityReport(
+            'FMC-1014',
+            'تسرب مياه',
+            'قسم المياه',
+            'تم الحل',
+            'إربد - شارع الجامعة',
+            '2026/12/24',
+            latitude: 32.5394,
+            longitude: 35.8544,
+          ),
+          CityReport(
+            'FMC-1015',
+            'تلف حاوية نفايات',
+            'قسم النظافة',
+            'بانتظار الموافقة',
+            'إربد - شارع الجامعة',
+            '2026/12/23',
+            latitude: 32.5396,
+            longitude: 35.8541,
+          ),
+
+          // العقبة - تجمع 3 بلاغات
+          CityReport(
+            'FMC-1016',
+            'تراكم النفايات',
+            'قسم النظافة',
+            'قيد التنفيذ',
+            'العقبة - وسط المدينة',
+            '2026/12/26',
+            latitude: 29.5267,
+            longitude: 35.0078,
+          ),
+          CityReport(
+            'FMC-1017',
+            'عطل في الإنارة',
+            'قسم الإنارة',
+            'تم الحل',
+            'العقبة - وسط المدينة',
+            '2026/12/25',
+            latitude: 29.5269,
+            longitude: 35.0080,
+          ),
+          CityReport(
+            'FMC-1018',
+            'تلف الرصيف',
+            'قسم الطرق',
+            'بانتظار الموافقة',
+            'العقبة - وسط المدينة',
+            '2026/12/24',
+            latitude: 29.5271,
+            longitude: 35.0082,
+          ),
+
+          // السلط - بلاغ منفرد
+          CityReport(
+            'FMC-1019',
+            'تسرب مياه',
+            'قسم المياه',
+            'قيد التنفيذ',
+            'السلط',
+            '2026/12/26',
+            latitude: 32.0392,
+            longitude: 35.7272,
+          ),
+
+          // الكرك - بلاغ منفرد
+          CityReport(
+            'FMC-1020',
+            'حفرة في الطريق',
+            'قسم الطرق',
+            'تم الحل',
+            'الكرك',
+            '2026/12/26',
+            latitude: 31.1853,
+            longitude: 35.7048,
+          ),
+        ],
+        departments: _departments,
+        onReportTap: _openReportDetails,
+        available: true,
+      ),
       // الحساب الشخصي
       const ProfileScreen(),
     ];
