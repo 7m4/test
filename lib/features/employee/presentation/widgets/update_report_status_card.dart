@@ -1,4 +1,5 @@
 // عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';

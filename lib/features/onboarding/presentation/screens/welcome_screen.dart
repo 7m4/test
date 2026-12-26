@@ -1,4 +1,5 @@
 // شاشة الترحيب الأولى.
+import 'package:fix_my_city_ui/core/storage/preferences.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';
@@ -13,7 +14,10 @@ import 'package:fix_my_city_ui/features/onboarding/presentation/widgets/onboardi
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
-  void _skip(BuildContext context) {
+  void _skip(BuildContext context) async {
+    await Preferences.completeOnboarding();
+    if (!context.mounted) return;
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),

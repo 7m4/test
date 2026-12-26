@@ -19,12 +19,13 @@ class _AppShellState extends State<AppShell> {
   AppTab _selectedTab = AppTab.home;
   int _reportsRefreshRevision = 0;
 
-  void _selectTab(AppTab tab) => setState(() {
-    if (tab == AppTab.reports && _selectedTab != AppTab.reports) {
-      _reportsRefreshRevision++;
-    }
-    _selectedTab = tab;
-  });
+  void _selectTab(AppTab tab) {
+    if (_selectedTab == tab) return;
+
+    setState(() {
+      _selectedTab = tab;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +39,7 @@ class _AppShellState extends State<AppShell> {
       const ProfileScreen(),
     ];
     return Scaffold(
-      body: IndexedStack(
-        index: AppTab.values.indexOf(_selectedTab),
-        children: pages,
-      ),
+      body: IndexedStack(index: _selectedTab.index, children: pages),
       floatingActionButton:
           _selectedTab == AppTab.home || _selectedTab == AppTab.reports
           ? FloatingActionButton.extended(
@@ -60,13 +58,15 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _createReport() async {
-    await Navigator.push(
+    final created = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        settings: const RouteSettings(name: '/report-creation'),
-        builder: (_) => const CreateReportScreen(),
-      ),
+      MaterialPageRoute<bool>(builder: (_) => const CreateReportScreen()),
     );
-    if (mounted) setState(() => _reportsRefreshRevision++);
+
+    if (!mounted || created != true) return;
+
+    setState(() {
+      _reportsRefreshRevision++;
+    });
   }
 }
