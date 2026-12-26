@@ -46,7 +46,6 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
     // The server rejects GET /duplicates for a linked child. Only a primary
     // report has child reports; for a linked report show its parent instead.
     final children = parent == null ? await repo.duplicates(widget.report.id) : <Map<String, dynamic>>[];
-    final currentStatus = Getters.reportStatusLabel(details['status']);
     // `children` already came from the repository. Avoid repeating the same
     // read when it is empty; there is no separate potential-duplicates query.
     final potential = <Map<String, dynamic>>[];
