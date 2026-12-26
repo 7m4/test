@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'package:latlong2/latlong.dart';
 import 'package:fix_my_city_application/core/testing/local_report_store.dart';
-import 'package:fix_my_city_application/core/utilities/getters.dart';
 import 'package:fix_my_city_application/core/testing/test_data_loader.dart';
 import 'package:fix_my_city_application/features/report_creation/data/models/creation_options.dart';
 import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
