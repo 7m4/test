@@ -38,13 +38,15 @@ class Getters {
     };
   }
 
-  /// Converts a UI status label to the backend ReportStatus enum value.
-  static int? reportStatusId(String status) => switch (status.trim()) {
-    'قيد المراجعة' || 'بانتظار الموافقة' => 0,
-    'جديد' => 1,
-    'قيد التنفيذ' || 'قيد العمل' => 3,
-    'تم الحل' => 4,
-    'مرفوض' => 5,
+  /// Converts backend status values or UI labels to their enum IDs.
+  static int? reportStatusId(String status) => switch (
+    status.trim().toLowerCase()
+  ) {
+    '0' || 'underreview' || 'قيد المراجعة' || 'بانتظار الموافقة' => 0,
+    '1' || 'new' || 'جديد' => 1,
+    '3' || 'inprogress' || 'قيد التنفيذ' || 'قيد العمل' => 3,
+    '4' || 'resolved' || 'تم الحل' => 4,
+    '5' || 'rejected' || 'مرفوض' => 5,
     _ => null,
   };
 }
