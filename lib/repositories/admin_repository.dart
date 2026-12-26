@@ -116,6 +116,18 @@ class AdminRepository {
     );
   }
 
+  Future<OrganizationManager?> searchUserByNationalId(String nationalId) async {
+    // final result = await _api.get(
+    //   '/api/Admin/users/search',
+    //   query: {'nationalId': nationalId.trim()},
+    // );
+
+    // if (result['data'] == null) return null;
+
+    // return OrganizationManager.fromJson(_object(result));
+    return null;
+  }
+
   Future<void> setOrganizationStatus(int id, bool active) async {
     final i = _organizations.indexWhere((x) => x.id == id);
     if (i >= 0) _organizations[i] = _organizations[i].withActive(active);

@@ -1,4 +1,5 @@
 // نموذج إنشاء أو تعديل الجهة؛ يرسل الداتا بعد التحقق منها.
+import 'package:fix_my_city_ui/features/admin/presentation/screens/department_managers_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';
@@ -26,7 +27,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _description;
-  final _manager = TextEditingController();
+  OrganizationManager? _selectedManager;
   late final Set<int> _regions;
   late final Set<int> _issueIds;
   late Future<List<ReportType>> _types;
@@ -48,8 +49,27 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
   void dispose() {
     _name.dispose();
     _description.dispose();
-    _manager.dispose();
     super.dispose();
+  }
+
+  Future<void> _openManagers() async {
+    final managers = await Navigator.push<List<OrganizationManager>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DepartmentManagersScreen(
+          department: widget.existing,
+          repository: widget.repository,
+          selectedManager: _selectedManager,
+          searchUser: widget.repository.searchUserByNationalId,
+        ),
+      ),
+    );
+
+    if (!mounted || managers == null) return;
+
+    setState(() {
+      _selectedManager = managers.isEmpty ? null : managers.first;
+    });
   }
 
   Future<void> _save() async {
@@ -70,7 +90,7 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
           description: _description.text,
           regions: _regions.toList()..sort(),
           issueIds: _issueIds.toList()..sort(),
-          managerId: _manager.text.trim().isEmpty ? null : _manager.text.trim(),
+          managerId: _selectedManager?.userId,
         );
       } else {
         await widget.repository.updateOrganization(
@@ -167,26 +187,23 @@ class _DepartmentFormScreenState extends State<DepartmentFormScreen> {
                     ),
                 ],
               ),
-              if (widget.existing == null) ...[
-                const SizedBox(height: AppSpacing.gap18),
-                TextFormField(
-                  controller: _manager,
-                  enabled: !_saving,
-                  textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(
-                    labelText: 'معرّف المستخدم المسؤول (اختياري)',
-                    hintText: 'User ID (GUID)',
-                  ),
-                  validator: (value) =>
-                      (value ?? '').trim().isEmpty ||
-                          AdminFormRules.isGuid(value!)
-                      ? null
-                      : 'أدخل معرّف المستخدم الصحيح',
-                ),
-                const Text(
-                  'يمكن تعيين المسؤول لاحقًا. البحث بالرقم الوطني غير متاح حاليًا.',
-                ),
-              ],
+              const SizedBox(height: AppSpacing.gap18),
+
+              const Text(
+                'مسؤولو القسم',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+
+              const SizedBox(height: AppSpacing.gap10),
+
+              OutlinedButton.icon(
+                onPressed: _saving ? null : _openManagers,
+                icon: const Icon(Icons.manage_accounts_outlined),
+                label: const Text('إدارة المسؤولين'),
+              ),
+
+              if (widget.existing == null && _selectedManager != null)
+                Text(_selectedManager!.fullName),
               const SizedBox(height: AppSpacing.gap18),
               const Text(
                 'أنواع البلاغات التابعة للقسم',

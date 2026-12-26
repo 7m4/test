@@ -14,20 +14,30 @@ import 'package:fix_my_city_ui/features/home/presentation/screens/profile_screen
 
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key, this.repository = const AdminRepository()});
+
   final AdminRepository repository;
+
   @override
   State<AdminShell> createState() => _AdminShellState();
 }
 
 class _AdminShellState extends State<AdminShell> {
   int _tab = 0;
+
   final _departments = <Department>[];
+
   int _page = 1;
   bool _hasMore = true;
   bool _loading = true;
+  bool _changingStatus = false;
+  bool _editing = false;
+
   String? _error;
+
   static const _size = 20;
   int _revision = 0;
+
+  bool get _busy => _loading || _changingStatus || _editing;
 
   @override
   void initState() {
@@ -35,127 +45,283 @@ class _AdminShellState extends State<AdminShell> {
     _load();
   }
 
+  // تحميل الأقسام من الخادم
   Future<void> _load({bool next = false}) async {
     final revision = ++_revision;
     final page = next ? _page + 1 : 1;
+
     setState(() {
       _loading = true;
       _error = null;
     });
+
     try {
       final rows = await widget.repository.getOrganizations(
         page: page,
         size: _size,
       );
+
       if (!mounted || revision != _revision) return;
+
       setState(() {
-        if (!next) _departments.clear();
+        if (!next) {
+          _departments.clear();
+        }
+
         _departments.addAll(rows);
         _page = page;
         _hasMore = rows.length == _size;
       });
     } catch (error) {
-      if (mounted && revision == _revision)
-        setState(() => _error = error.toString());
+      if (mounted && revision == _revision) {
+        setState(() {
+          _error = error.toString();
+        });
+      }
     } finally {
-      if (mounted && revision == _revision) setState(() => _loading = false);
+      if (mounted && revision == _revision) {
+        setState(() {
+          _loading = false;
+        });
+      }
     }
   }
 
+  // التنقل بين التبويبات
+  void _selectTab(int index) {
+    if (_tab == index) return;
+
+    setState(() {
+      _tab = index;
+    });
+  }
+
+  // إضافة قسم جديد
   Future<void> _createDepartment() async {
+    if (_busy) return;
+
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<bool>(
         builder: (_) => DepartmentFormScreen(repository: widget.repository),
       ),
     );
-    if (mounted && saved == true) await _load();
+
+    if (mounted && saved == true) {
+      await _load();
+    }
   }
 
-  Future<void> _openDepartment(Department row) async {
+  // عرض تفاصيل القسم
+  Future<void> _openDepartment(Department department) async {
+    if (_busy) return;
+
     await Navigator.push<void>(
       context,
-      MaterialPageRoute(
-        builder: (_) =>
-            DepartmentDetailsScreen(row: row, repository: widget.repository),
+      MaterialPageRoute<void>(
+        builder: (_) => DepartmentDetailsScreen(
+          row: department,
+          repository: widget.repository,
+        ),
       ),
     );
-    if (mounted) await _load();
+
+    if (mounted) {
+      await _load();
+    }
   }
 
+  // تعديل بيانات القسم
+  Future<void> _editDepartment(Department department) async {
+    if (_busy) return;
+
+    setState(() => _editing = true);
+
+    try {
+      final details = await widget.repository.getOrganization(department);
+
+      if (!mounted) return;
+
+      final saved = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute<bool>(
+          builder: (_) => DepartmentFormScreen(
+            existing: details,
+            repository: widget.repository,
+          ),
+        ),
+      );
+
+      if (mounted && saved == true) {
+        await _load();
+      }
+    } catch (error) {
+      if (mounted) {
+        _showMessage(error.toString());
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _editing = false);
+      }
+    }
+  }
+
+  // تفعيل أو تعطيل القسم
+  Future<void> _toggleDepartmentStatus(Department department) async {
+    if (_busy) return;
+
+    setState(() => _changingStatus = true);
+
+    final newStatus = !department.active;
+
+    final action = newStatus ? 'تفعيل القسم' : 'تعطيل القسم';
+
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(action),
+          content: Text('هل أنت متأكد من $action "${department.name}"؟'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('تأكيد'),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted || confirmed != true) return;
+
+      await widget.repository.setOrganizationStatus(department.id, newStatus);
+
+      if (!mounted) return;
+
+      final index = _departments.indexWhere((item) => item.id == department.id);
+
+      if (index != -1) {
+        setState(() {
+          _departments[index] = _departments[index].withActive(newStatus);
+        });
+      }
+
+      _showMessage(newStatus ? 'تم تفعيل القسم بنجاح' : 'تم تعطيل القسم بنجاح');
+    } catch (error) {
+      if (mounted) {
+        _showMessage(error.toString());
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _changingStatus = false);
+      }
+    }
+  }
+
+  // إضافة نوع بلاغ
   Future<void> _createType() async {
     await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<bool>(
         builder: (_) => ReportTypeFormScreen(repository: widget.repository),
       ),
     );
   }
 
-  void _openTypes() => Navigator.push<void>(
-    context,
-    MaterialPageRoute(
-      builder: (_) => ReportTypesScreen(repository: widget.repository),
-    ),
-  );
+  // عرض أنواع البلاغات
+  void _openTypes() {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ReportTypesScreen(repository: widget.repository),
+      ),
+    );
+  }
+
+  // عرض رسائل النجاح والأخطاء
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
+      // الصفحة الرئيسية
       DashboardScreen(
         total: null,
         solved: null,
         departments: _departments,
-        onAddDepartment: _createDepartment,
+        onAddDepartment: _busy ? null : _createDepartment,
         onAddType: _createType,
         onOpenTypes: _openTypes,
-        onOpenMap: () => setState(() => _tab = 1),
-        onOpenDepartments: () => setState(() => _tab = 2),
+        onOpenMap: () => _selectTab(2),
+        onOpenDepartments: () => _selectTab(1),
       ),
+
+      // إدارة الأقسام
+      DepartmentsScreen(
+        departments: _departments,
+        onAdd: _busy ? null : _createDepartment,
+        onOpen: _busy ? null : _openDepartment,
+        onEdit: _busy ? null : _editDepartment,
+        onToggleStatus: _busy ? null : _toggleDepartmentStatus,
+        onRefresh: _busy ? null : () => _load(),
+        loading: _loading,
+        error: _error,
+        onLoadMore:
+            !_busy && _error == null && _hasMore && _departments.isNotEmpty
+            ? () => _load(next: true)
+            : null,
+      ),
+
+      // خريطة البلاغات
       const ReportsMapScreen(
         reports: [],
         departments: [],
         onReportTap: null,
         available: false,
       ),
-      DepartmentsScreen(
-        departments: _departments,
-        onAdd: _createDepartment,
-        onOpen: _loading ? null : _openDepartment,
-        onRefresh: _loading ? null : () => _load(),
-        loading: _loading,
-        error: _error,
-        onLoadMore:
-            !_loading && _error == null && _hasMore && _departments.isNotEmpty
-            ? () => _load(next: true)
-            : null,
-      ),
+
+      // الحساب الشخصي
       const ProfileScreen(),
     ];
+
     return Scaffold(
       body: SafeArea(
         top: false,
         child: IndexedStack(index: _tab, children: pages),
       ),
+
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (index) => setState(() => _tab = index),
+        onDestinationSelected: _selectTab,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
             label: 'الرئيسية',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'الخريطة',
-          ),
+
           NavigationDestination(
             icon: Icon(Icons.account_balance_outlined),
             selectedIcon: Icon(Icons.account_balance),
             label: 'الأقسام',
           ),
+
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map),
+            label: 'الخريطة',
+          ),
+
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
