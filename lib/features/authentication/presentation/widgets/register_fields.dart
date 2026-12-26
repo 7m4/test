@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';
 import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/utilities/validators.dart';
 
 class RegisterFields extends StatelessWidget {
   const RegisterFields({
@@ -28,8 +29,6 @@ class RegisterFields extends StatelessWidget {
       password;
   final DateTime? birthDate;
   final VoidCallback onChooseBirthDate;
-  String? requiredField(String? value) =>
-      value == null || value.trim().isEmpty ? 'هذا الحقل مطلوب' : null;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,7 +37,7 @@ class RegisterFields extends StatelessWidget {
         TextFormField(
           controller: firstName,
           decoration: const InputDecoration(labelText: 'الاسم الأول'),
-          validator: requiredField,
+          validator: Validators.requiredField,
         ),
         const SizedBox(height: AppSpacing.between),
         TextFormField(
