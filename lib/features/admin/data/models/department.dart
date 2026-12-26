@@ -1,4 +1,3 @@
-import 'package:fix_my_city_application/features/admin/data/models/region_names.dart';
 import 'package:fix_my_city_application/features/admin/data/models/report_type.dart';
 int? _regionId(dynamic value) {
  final n=int.tryParse('$value');if(n!=null)return n;
