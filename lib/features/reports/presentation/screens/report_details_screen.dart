@@ -1,4 +1,5 @@
 // عرض تفاصيل البلاغ وبياناته وصورته وإتاحة الانتقال إلى السجل أو الإجراءات بحسب البوابة.
+import 'package:fix_my_city_application/core/utilities/getters.dart';
 import 'package:fix_my_city_application/core/widgets/status_chip.dart';
 import 'package:fix_my_city_application/repositories/reports_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,7 +94,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
       final data = snapshot.data!;
       return _buildDetails(context, {
         ...data,
-        'status': reportStatusLabel(data['status']),
+        'status': Getters.reportStatusLabel(data['status']),
         'category': data['issueTypeName'],
         'department': data['organizationName'],
         'date': data['createdAt'],
