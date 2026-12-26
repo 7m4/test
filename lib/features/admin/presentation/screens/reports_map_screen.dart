@@ -1,13 +1,13 @@
 // شاشة ضمن مدير النظام؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
-import 'package:fix_my_city_application/features/admin/logic/controllers/admin_controller.dart';
-import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_map_canvas.dart';
-import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
-import 'package:fix_my_city_application/core/widgets/portal_header.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_ui/features/admin/logic/controllers/admin_controller.dart';
+import 'package:fix_my_city_ui/features/admin/presentation/widgets/admin_map_canvas.dart';
+import 'package:fix_my_city_ui/features/admin/presentation/widgets/admin_widgets.dart';
+import 'package:fix_my_city_ui/core/widgets/portal_header.dart';
 
 class ReportsMapScreen extends StatefulWidget {
   final List<CityReport> reports;
@@ -39,7 +39,10 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
 
     return Column(
       children: [
-        const PortalHeader(subtitle: 'بوابة المسؤول العام', icon: Icons.location_city),
+        const PortalHeader(
+          subtitle: 'بوابة المسؤول العام',
+          icon: Icons.location_city,
+        ),
         const AdminPageHeader(
           'خريطة البلاغات العامة',
           'استعرض البلاغات حسب القسم والموقع',
@@ -124,7 +127,12 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
                     child: Text('لا توجد بلاغات تطابق عوامل التصفية'),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.none, AppSpacing.md, AppSpacing.gap18),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.none,
+                      AppSpacing.md,
+                      AppSpacing.gap18,
+                    ),
                     itemCount: filtered.length,
                     itemBuilder: (_, i) {
                       final r = filtered[i];

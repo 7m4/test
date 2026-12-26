@@ -110,7 +110,7 @@ _options = const CreationOptionsController().load(widget.draft.location!);
 - `initState` تهيئة مرة واحدة؛ `dispose` تحرير Controllers؛ `mounted` التأكد من بقاء الشاشة بعد await.
 - `Future<T>` تشبه Task<T> في C#.
 - `VoidCallback` دالة لا تأخذ معاملات ولا تعيد قيمة. نمررها للأزرار بدلاً من تنفيذها مباشرة.
-- استيراد ملفات المشروع يستخدم `package:fix_my_city_application/...` لسهولة تتبع المسار من lib.
+- استيراد ملفات المشروع يستخدم `package:fix_my_city_ui/...` لسهولة تتبع المسار من lib.
 
 ## 6. التحقق بعد أي تعديل
 

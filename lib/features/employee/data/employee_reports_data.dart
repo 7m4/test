@@ -1,6 +1,6 @@
 // بيانات تجريبية للمؤسسة. SampleReport معرف بشكل مستقل.
-import 'package:fix_my_city_application/features/employee/data/sample_report.dart';
-export 'package:fix_my_city_application/features/employee/data/sample_report.dart';
+import 'package:fix_my_city_ui/features/employee/data/sample_report.dart';
+export 'package:fix_my_city_ui/features/employee/data/sample_report.dart';
 
 class EmployeeReportsData {
   EmployeeReportsData._();

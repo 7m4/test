@@ -1,5 +1,5 @@
 // منطق العمل ضمن مسؤول المؤسسة؛ فصل العمليات عن بناء الواجهة.
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
 
 class EmployeeReportActions {
   EmployeeReportActions._();
@@ -31,9 +31,7 @@ class EmployeeReportActions {
   ) {
     report.department = department;
     report.lastUpdated = 'تم التحويل الآن';
-    report.actionHistory.add(
-      'تم تحويل البلاغ إلى $department. السبب: $reason',
-    );
+    report.actionHistory.add('تم تحويل البلاغ إلى $department. السبب: $reason');
 
     if (notes.isNotEmpty) {
       report.actionHistory.add('ملاحظات التحويل: $notes');

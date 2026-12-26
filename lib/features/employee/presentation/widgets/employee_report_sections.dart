@@ -1,50 +1,43 @@
 // عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/app_card.dart';
-import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/widgets/app_card.dart';
+import 'package:fix_my_city_ui/core/theme/app_radius.dart';
 
-  Widget reportSectionCard({required Widget child}) {
-    return AppCard(
-      radius: AppRadius.radius18,
-      child: child,
-    );
-  }
+Widget reportSectionCard({required Widget child}) {
+  return AppCard(radius: AppRadius.radius18, child: child);
+}
 
-  Widget reportSectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        color: AppColors.navy,
-        fontSize: AppFontSizes.bodyLarge,
-        fontWeight: FontWeight.bold,
-      ),
-    );
-  }
+Widget reportSectionTitle(String title) {
+  return Text(
+    title,
+    style: const TextStyle(
+      color: AppColors.navy,
+      fontSize: AppFontSizes.bodyLarge,
+      fontWeight: FontWeight.bold,
+    ),
+  );
+}
 
-  Widget reportDetailRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontWeight: FontWeight.w600,
-            ),
+Widget reportDetailRow(String label, String value) {
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Expanded(
+        child: Text(
+          value,
+          textAlign: TextAlign.end,
+          style: const TextStyle(
+            color: AppColors.navy,
+            fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(width: AppSpacing.between),
-        Text(
-          label,
-          style: const TextStyle(color: AppColors.hint),
-        ),
-      ],
-    );
-  }
-
+      ),
+      const SizedBox(width: AppSpacing.between),
+      Text(label, style: const TextStyle(color: AppColors.hint)),
+    ],
+  );
+}

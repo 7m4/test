@@ -1,13 +1,13 @@
 // واجهة المواطن الرئيسية؛ IndexedStack يحافظ على التبويبات وNavigator يفتح نموذج البلاغ.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/widgets/app_bottom_navigation.dart';
-import 'package:fix_my_city_application/features/home/presentation/screens/home_screen.dart';
-import 'package:fix_my_city_application/features/home/presentation/screens/profile_screen.dart';
-import 'package:fix_my_city_application/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/screens/create_report_screen.dart';
-import 'package:fix_my_city_application/features/reports/presentation/screens/reports_screen.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/widgets/app_bottom_navigation.dart';
+import 'package:fix_my_city_ui/features/home/presentation/screens/home_screen.dart';
+import 'package:fix_my_city_ui/features/home/presentation/screens/profile_screen.dart';
+import 'package:fix_my_city_ui/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:fix_my_city_ui/features/report_creation/presentation/screens/create_report_screen.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/screens/reports_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});

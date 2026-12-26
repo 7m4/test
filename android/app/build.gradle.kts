@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.fix_my_city_application"
+    namespace = "com.example.fix_my_city_ui"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.fix_my_city_application"
+        applicationId = "com.example.fix_my_city_ui"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

@@ -1,8 +1,8 @@
 // نقطة دخول نسخة العرض المحلية من FixMyCity.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_theme.dart';
-import 'package:fix_my_city_application/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:fix_my_city_ui/core/theme/app_theme.dart';
+import 'package:fix_my_city_ui/features/onboarding/presentation/screens/welcome_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

@@ -1,14 +1,14 @@
 // شاشة ضمن واجهة المواطن؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/repositories/auth_repository.dart';
-import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
-import 'package:fix_my_city_application/features/home/logic/controllers/profile_controller.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/widgets/app_bar.dart';
+import 'package:fix_my_city_ui/repositories/auth_repository.dart';
+import 'package:fix_my_city_ui/features/authentication/presentation/screens/login_screen.dart';
+import 'package:fix_my_city_ui/features/home/logic/controllers/profile_controller.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});

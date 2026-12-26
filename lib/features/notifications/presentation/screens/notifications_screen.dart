@@ -1,14 +1,14 @@
 // إدارة تحميل الإشعارات التجريبية وعرضها والانتقال إلى تفاصيل البلاغ.
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/section_title.dart';
-import 'package:fix_my_city_application/features/notifications/presentation/widgets/notification_row.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/widgets/section_title.dart';
+import 'package:fix_my_city_ui/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/repositories/notifications_repository.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/widgets/app_bar.dart';
+import 'package:fix_my_city_ui/repositories/notifications_repository.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, this.organizationMode = false});
@@ -85,53 +85,87 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          SectionTitle(title: 'مركز الإشعارات', subtitle: 'تابع اخر التحديثات المتعلقة بالبلاغات'),
+          SectionTitle(
+            title: 'مركز الإشعارات',
+            subtitle: 'تابع اخر التحديثات المتعلقة بالبلاغات',
+          ),
           const SizedBox(height: AppSpacing.gap10),
           if (_unreadNotifications.isEmpty && !_loading && _error == null)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: Column(children: [
-                Icon(Icons.notifications_none, size: AppSizes.largeButtonHeight, color: AppColors.primary),
-                SizedBox(height: AppSpacing.md),
-                Text('لا توجد إشعارات'),
-              ]),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.notifications_none,
+                    size: AppSizes.largeButtonHeight,
+                    color: AppColors.primary,
+                  ),
+                  SizedBox(height: AppSpacing.md),
+                  Text('لا توجد إشعارات'),
+                ],
+              ),
             ),
-          Row(children: [
-            Text('جديد', style: AppTextStyles.reportHeading),
-            const SizedBox(width: AppSpacing.gap10),
-            Text('لديك ${_unreadNotifications.length} غير مقروءة', style: AppTextStyles.fieldHint),
-          ]),
+          Row(
+            children: [
+              Text('جديد', style: AppTextStyles.reportHeading),
+              const SizedBox(width: AppSpacing.gap10),
+              Text(
+                'لديك ${_unreadNotifications.length} غير مقروءة',
+                style: AppTextStyles.fieldHint,
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.gap15),
           for (final item in _unreadNotifications)
-            Column(children: [
-              NotificationRow(item: item, organizationMode: widget.organizationMode),
-              const SizedBox(height: AppSpacing.gap7),
-            ]),
-          Row(children: [
-            Text('مقروءة', style: AppTextStyles.reportHeading),
-            const SizedBox(width: AppSpacing.gap10),
-          ]),
+            Column(
+              children: [
+                NotificationRow(
+                  item: item,
+                  organizationMode: widget.organizationMode,
+                ),
+                const SizedBox(height: AppSpacing.gap7),
+              ],
+            ),
+          Row(
+            children: [
+              Text('مقروءة', style: AppTextStyles.reportHeading),
+              const SizedBox(width: AppSpacing.gap10),
+            ],
+          ),
           const SizedBox(height: AppSpacing.gap35),
           if (_readNotifications.isEmpty && !_loading && _error == null)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: Column(children: [
-                SizedBox(height: AppSpacing.md),
-                Text('لا يوجد اشعارات مقروءة بعد'),
-              ]),
+              child: Column(
+                children: [
+                  SizedBox(height: AppSpacing.md),
+                  Text('لا يوجد اشعارات مقروءة بعد'),
+                ],
+              ),
             ),
           for (final item in _readNotifications)
-            Column(children: [
-              NotificationRow(item: item, organizationMode: widget.organizationMode),
-              const SizedBox(height: AppSpacing.gap7),
-            ]),
+            Column(
+              children: [
+                NotificationRow(
+                  item: item,
+                  organizationMode: widget.organizationMode,
+                ),
+                const SizedBox(height: AppSpacing.gap7),
+              ],
+            ),
           if (_loading) const Center(child: CircularProgressIndicator()),
           if (_error != null) ...[
             Text(_error!, textAlign: TextAlign.center),
-            TextButton(onPressed: () => _load(refresh: _retryRefresh), child: const Text('إعادة المحاولة')),
+            TextButton(
+              onPressed: () => _load(refresh: _retryRefresh),
+              child: const Text('إعادة المحاولة'),
+            ),
           ],
           if (!_loading && _error == null && _hasMore && _items.isNotEmpty)
-            TextButton(onPressed: () => _load(), child: const Text('عرض المزيد')),
+            TextButton(
+              onPressed: () => _load(),
+              child: const Text('عرض المزيد'),
+            ),
         ],
       ),
     ),

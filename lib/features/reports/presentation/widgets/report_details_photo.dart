@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_radius.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/widgets/app_card.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_radius.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/widgets/app_card.dart';
 
 class ReportDetailsPhoto extends StatelessWidget {
   const ReportDetailsPhoto({super.key, required this.report});
@@ -19,10 +19,10 @@ class ReportDetailsPhoto extends StatelessWidget {
     final raw = report['attachments'];
     final paths = raw is List
         ? raw
-            .whereType<Map>()
-            .map((item) => item['path']?.toString() ?? '')
-            .where((path) => path.isNotEmpty)
-            .toList()
+              .whereType<Map>()
+              .map((item) => item['path']?.toString() ?? '')
+              .where((path) => path.isNotEmpty)
+              .toList()
         : <String>[];
 
     return AppCard(

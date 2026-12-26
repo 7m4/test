@@ -1,10 +1,10 @@
 // عنصر عرض قابل لإعادة الاستخدام ضمن التطبيق؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
-import 'package:fix_my_city_application/core/theme/app_radius.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/core/theme/app_radius.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
 
 /// الزر الموحد للتطبيق: يختار النوع المعَبّأ أو المحدد بالإطار، ويعرض مؤشر التحميل.
 /// PrimaryButton وCustomPrimaryButton واجهات قديمة تستدعي هذا العنصر للتوافق.

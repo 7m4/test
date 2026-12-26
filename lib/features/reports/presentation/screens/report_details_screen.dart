@@ -1,17 +1,17 @@
 // عرض تفاصيل البلاغ وبياناته وصورته وإتاحة الانتقال إلى السجل أو الإجراءات بحسب البوابة.
-import 'package:fix_my_city_application/core/utilities/getters.dart';
-import 'package:fix_my_city_application/core/widgets/status_chip.dart';
-import 'package:fix_my_city_application/repositories/reports_repository.dart';
+import 'package:fix_my_city_ui/core/utilities/getters.dart';
+import 'package:fix_my_city_ui/core/widgets/status_chip.dart';
+import 'package:fix_my_city_ui/repositories/reports_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/core/widgets/app_card.dart';
-import 'package:fix_my_city_application/features/reports/presentation/screens/report_history_screen.dart';
-import 'package:fix_my_city_application/features/reports/presentation/widgets/report_details_map.dart';
-import 'package:fix_my_city_application/features/reports/presentation/widgets/report_details_photo.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/widgets/app_bar.dart';
+import 'package:fix_my_city_ui/core/widgets/app_card.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/screens/report_history_screen.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/widgets/report_details_map.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/widgets/report_details_photo.dart';
 
 class ReportDetailsScreen extends StatefulWidget {
   const ReportDetailsScreen({

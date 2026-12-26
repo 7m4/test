@@ -1,11 +1,11 @@
 // عرض بلاغات المؤسسة مع الفلاتر والترقيم واختيار البلاغ.
 import 'package:material_ui/material_ui.dart';
-import 'package:fix_my_city_application/core/utilities/getters.dart';
+import 'package:fix_my_city_ui/core/utilities/getters.dart';
 
-import 'package:fix_my_city_application/repositories/organization_reports_repository.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart'
+import 'package:fix_my_city_ui/repositories/organization_reports_repository.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/screens/report_details_screen.dart'
     as citizen;
 
 class OrganizationReportsScreen extends StatefulWidget {
@@ -43,7 +43,10 @@ class _OrganizationReportsScreenState extends State<OrganizationReportsScreen> {
               const Expanded(
                 child: Text(
                   'بلاغات المؤسسة',
-                  style: TextStyle(fontSize: AppFontSizes.titleLarge, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: AppFontSizes.titleLarge,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),

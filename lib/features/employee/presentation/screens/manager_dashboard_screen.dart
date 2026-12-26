@@ -1,14 +1,14 @@
 // ملخص عمل المؤسسة وإحصاءات البلاغات.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/portal_header.dart';
-import 'package:fix_my_city_application/repositories/auth_repository.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
-import 'package:fix_my_city_application/features/employee/presentation/widgets/dashboard_summary_card.dart';
-import 'package:fix_my_city_application/features/employee/presentation/widgets/manager_report_card.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/widgets/portal_header.dart';
+import 'package:fix_my_city_ui/repositories/auth_repository.dart';
+import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/features/employee/presentation/widgets/dashboard_summary_card.dart';
+import 'package:fix_my_city_ui/features/employee/presentation/widgets/manager_report_card.dart';
 
 class ManagerDashboardScreen extends StatefulWidget {
   const ManagerDashboardScreen({
@@ -45,7 +45,12 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       children: [
         _buildHeader(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.page, AppSpacing.md, AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.page,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -59,7 +64,8 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
               const SizedBox(height: AppSpacing.gap14),
               _buildReportsCount(),
               const SizedBox(height: AppSpacing.between),
-              if (widget.reports.isEmpty) const Center(child: Text('لا توجد بلاغات مطابقة')),
+              if (widget.reports.isEmpty)
+                const Center(child: Text('لا توجد بلاغات مطابقة')),
               ...widget.reports.map(
                 (report) => ManagerReportCard(
                   report: report,
@@ -92,7 +98,10 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
         const SizedBox(height: AppSpacing.xs),
         Text(
           'ملخص البلاغات المعروضة',
-          style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.hint),
+          style: const TextStyle(
+            color: AppColors.text,
+            fontSize: AppFontSizes.hint,
+          ),
         ),
       ],
     );
@@ -152,7 +161,10 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       children: [
         Text(
           '${widget.reports.length} بلاغاً',
-          style: const TextStyle(color: AppColors.hint, fontSize: AppFontSizes.caption),
+          style: const TextStyle(
+            color: AppColors.hint,
+            fontSize: AppFontSizes.caption,
+          ),
         ),
         const Text(
           'الأحدث أولاً',

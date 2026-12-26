@@ -1,5 +1,6 @@
 // قواعد التحقق الخاصة بإجراءات البلاغات.
-import 'package:fix_my_city_application/core/utilities/validators.dart';
+import 'package:fix_my_city_ui/core/utilities/validators.dart';
+
 class ReportActionRules {
   ReportActionRules._();
   static bool requiresRejectionReason(String status) => status == 'مرفوض';

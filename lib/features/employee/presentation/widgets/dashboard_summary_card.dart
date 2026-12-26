@@ -1,12 +1,12 @@
 // عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_radius.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
-import 'package:fix_my_city_application/features/employee/logic/employee_report_queries.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_radius.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/features/employee/logic/employee_report_queries.dart';
 
 class DashboardSummaryCard extends StatelessWidget {
   const DashboardSummaryCard({super.key, required this.reports});
@@ -63,7 +63,10 @@ class DashboardSummaryCard extends StatelessWidget {
 
   Widget _buildSummaryItem(int count, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.gap10, horizontal: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.gap10,
+        horizontal: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: AppColors.white.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -81,7 +84,10 @@ class DashboardSummaryCard extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.white, fontSize: AppFontSizes.tiny),
+            style: const TextStyle(
+              color: AppColors.white,
+              fontSize: AppFontSizes.tiny,
+            ),
           ),
         ],
       ),

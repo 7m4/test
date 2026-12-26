@@ -1,12 +1,12 @@
 // إدارة قائمة بلاغات المواطن وحالات التحميل والتحديث والتقسيم إلى صفحات.
 import 'package:flutter/foundation.dart';
 
-import 'package:fix_my_city_application/repositories/reports_repository.dart';
+import 'package:fix_my_city_ui/repositories/reports_repository.dart';
 
 /// Owns pagination, refresh, error and loading state, independently of widgets.
 class ReportsController extends ChangeNotifier {
   ReportsController({ReportRepository? repository, this.pageSize = 10})
-      : _repository = repository ?? const ReportRepository();
+    : _repository = repository ?? const ReportRepository();
 
   final ReportRepository _repository;
   final int pageSize;
@@ -60,8 +60,12 @@ class ReportsController extends ChangeNotifier {
   }
 
   Future<void> loadMore() async {
-    if (_disposed || isInitialLoading || isLoadingMore || !hasMore ||
-        initialError != null || loadMoreError != null) {
+    if (_disposed ||
+        isInitialLoading ||
+        isLoadingMore ||
+        !hasMore ||
+        initialError != null ||
+        loadMoreError != null) {
       return;
     }
     final generation = _generation;
@@ -72,7 +76,8 @@ class ReportsController extends ChangeNotifier {
 
     try {
       final page = await _repository.getMyReports(
-        page: pageNumber, size: pageSize,
+        page: pageNumber,
+        size: pageSize,
       );
       if (_disposed || generation != _generation) return;
       final knownIds = _reports.map((report) => report.id).toSet();

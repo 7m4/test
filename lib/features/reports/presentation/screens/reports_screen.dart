@@ -1,11 +1,11 @@
 // شاشة ضمن بلاغات المواطن؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/core/widgets/app_message_state.dart';
-import 'package:fix_my_city_application/features/reports/logic/controllers/reports_controller.dart';
-import 'package:fix_my_city_application/features/reports/presentation/widgets/reports_list.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/widgets/app_bar.dart';
+import 'package:fix_my_city_ui/core/widgets/app_message_state.dart';
+import 'package:fix_my_city_ui/features/reports/logic/controllers/reports_controller.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/widgets/reports_list.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key, this.refreshRevision = 0});
@@ -57,46 +57,52 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppHeader(title: 'بلاغاتي', showBackButton: false, actions: [
-      IconButton(
-        tooltip: 'تحديث البلاغات',
-        onPressed: _controller.isInitialLoading ? null : _controller.refresh,
-        icon: const Icon(Icons.refresh),
-      ),
-    ]),
+    appBar: AppHeader(
+      title: 'بلاغاتي',
+      showBackButton: false,
+      actions: [
+        IconButton(
+          tooltip: 'تحديث البلاغات',
+          onPressed: _controller.isInitialLoading ? null : _controller.refresh,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
+    ),
     body: _controller.isInitialLoading
-        ? const Center(child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(),
-              SizedBox(height: AppSpacing.md),
-              Text('جاري تحميل بلاغاتك...'),
-            ],
-          ))
+        ? const Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: AppSpacing.md),
+                Text('جاري تحميل بلاغاتك...'),
+              ],
+            ),
+          )
         : _controller.initialError != null
-            ? AppMessageState(
-                icon: Icons.wifi_off_outlined,
-                title: 'تعذر تحميل البلاغات',
-                description: _controller.initialError!,
-                actionLabel: 'إعادة المحاولة / تحديث',
-                onAction: _controller.refresh,
-              )
-            : _controller.reports.isEmpty
-                ? AppMessageState(
-                    icon: Icons.assignment_outlined,
-                    title: 'لا توجد بلاغات حتى الآن',
-                    description: 'عندما ترسل بلاغاً جديداً سيظهر هنا.',
-                    actionLabel: 'تحديث',
-                    onAction: _controller.refresh,
-                  )
-                : ReportsList(
-                    reports: _controller.reports,
-                    controller: _scrollController,
-                    onRefresh: _controller.refresh,
-                    isLoadingMore: _controller.isLoadingMore,
-                    hasMore: _controller.hasMore,
-                    loadMoreError: _controller.loadMoreError,
-                    onLoadMore: _controller.retryLoadMore,
-                  ),
+        ? AppMessageState(
+            icon: Icons.wifi_off_outlined,
+            title: 'تعذر تحميل البلاغات',
+            description: _controller.initialError!,
+            actionLabel: 'إعادة المحاولة / تحديث',
+            onAction: _controller.refresh,
+          )
+        : _controller.reports.isEmpty
+        ? AppMessageState(
+            icon: Icons.assignment_outlined,
+            title: 'لا توجد بلاغات حتى الآن',
+            description: 'عندما ترسل بلاغاً جديداً سيظهر هنا.',
+            actionLabel: 'تحديث',
+            onAction: _controller.refresh,
+          )
+        : ReportsList(
+            reports: _controller.reports,
+            controller: _scrollController,
+            onRefresh: _controller.refresh,
+            isLoadingMore: _controller.isLoadingMore,
+            hasMore: _controller.hasMore,
+            loadMoreError: _controller.loadMoreError,
+            onLoadMore: _controller.retryLoadMore,
+          ),
   );
 }

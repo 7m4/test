@@ -1,12 +1,12 @@
 // شاشة ضمن مدير النظام؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/features/admin/data/models/admin_models.dart';
-import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_dashboard_summary.dart';
-import 'package:fix_my_city_application/features/admin/presentation/widgets/admin_widgets.dart';
-import 'package:fix_my_city_application/core/widgets/portal_header.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_ui/features/admin/presentation/widgets/admin_dashboard_summary.dart';
+import 'package:fix_my_city_ui/features/admin/presentation/widgets/admin_widgets.dart';
+import 'package:fix_my_city_ui/core/widgets/portal_header.dart';
 
 class DashboardScreen extends StatelessWidget {
   final int? total;
@@ -34,7 +34,12 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
-        const SliverToBoxAdapter(child: PortalHeader(subtitle: 'بوابة المسؤول العام', icon: Icons.location_city)),
+        const SliverToBoxAdapter(
+          child: PortalHeader(
+            subtitle: 'بوابة المسؤول العام',
+            icon: Icons.location_city,
+          ),
+        ),
         const SliverToBoxAdapter(
           child: AdminPageHeader(
             'لوحة المسؤول العام',
@@ -82,7 +87,9 @@ class DashboardScreen extends StatelessWidget {
                     children: departments
                         .map(
                           (d) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.gap9),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.gap9,
+                            ),
                             child: Row(
                               children: [
                                 Expanded(
@@ -93,7 +100,10 @@ class DashboardScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                Text('${d.supportedIssuesCount} أنواع', style: const TextStyle(color: AppColors.navy)),
+                                Text(
+                                  '${d.supportedIssuesCount} أنواع',
+                                  style: const TextStyle(color: AppColors.navy),
+                                ),
                               ],
                             ),
                           ),
@@ -104,10 +114,22 @@ class DashboardScreen extends StatelessWidget {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.gap18, AppSpacing.none, AppSpacing.gap18, AppSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.gap18,
+              AppSpacing.none,
+              AppSpacing.gap18,
+              AppSpacing.lg,
+            ),
             child: Column(
               children: [
-                SizedBox(width: double.infinity, child: TextButton.icon(onPressed: onOpenTypes, icon: const Icon(Icons.category_outlined), label: const Text('إدارة أنواع البلاغات'))),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton.icon(
+                    onPressed: onOpenTypes,
+                    icon: const Icon(Icons.category_outlined),
+                    label: const Text('إدارة أنواع البلاغات'),
+                  ),
+                ),
                 SizedBox(
                   width: double.infinity,
                   child: TextButton.icon(

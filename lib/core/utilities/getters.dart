@@ -1,4 +1,4 @@
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
 import 'package:flutter/widgets.dart';
 
 /// Centralized display values and conversions used by the UI.
@@ -25,8 +25,10 @@ class Getters {
     final value = status?.toString().trim().toLowerCase() ?? '';
 
     return switch (value) {
-      '0' || 'underreview' || 'قيد المراجعة' || 'بانتظار الموافقة' =>
-        'قيد المراجعة',
+      '0' ||
+      'underreview' ||
+      'قيد المراجعة' ||
+      'بانتظار الموافقة' => 'قيد المراجعة',
       '1' || 'new' || 'جديد' => 'جديد',
       '3' || 'inprogress' || 'قيد التنفيذ' || 'قيد العمل' => 'قيد التنفيذ',
       '4' || 'resolved' || 'تم الحل' => 'تم الحل',
