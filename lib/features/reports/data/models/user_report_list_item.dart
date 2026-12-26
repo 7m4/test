@@ -1,8 +1,7 @@
-/// Model لقائمة بلاغات المواطن. organizationName نصي وفق تعديل DTO القادم.
 import 'package:fix_my_city_ui/core/utilities/getters.dart';
 
-/// status تمثيل نصي محلي لقيمة ReportStatus الرقمية بعد تحويلها للعرض.
-/// Model لقائمة بلاغات المواطن. organizationName نصي وفق تعديل DTO القادم.
+/// Represents a citizen report in the reports list.
+/// The status is stored as text after converting the numeric ReportStatus value.
 class UserReportListItem {
   final String id;
   final String trackingNumber;
