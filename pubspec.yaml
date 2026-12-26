@@ -1,4 +1,4 @@
-name: fix_my_city_application
+name: fix_my_city_ui
 description: "A new Flutter project."
 publish_to: 'none'
 
@@ -18,13 +18,31 @@ dependencies:
   image_picker: ^1.1.2
   geolocator: ^14.1.2
   flutter_map: ^8.3.2
+  dio: ^5.9.0
   latlong2: ^0.10.1
   url_launcher: ^6.3.2
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_native_splash: ^2.4.6
   flutter_lints: ^6.0.0
+
+flutter_native_splash:
+  color: "#075E63"
+  image: assets/images/logo.png
+  # branding: assets/images/branding.png
+  # branding_mode: bottom
+  # branding_bottom_padding: 24
+
+  android: true
+  ios: false
+
+  android_12:
+    color: "#075E63"
+    image: assets/images/logo.png
+    # branding: assets/images/branding.png
 
 flutter:
   uses-material-design: true

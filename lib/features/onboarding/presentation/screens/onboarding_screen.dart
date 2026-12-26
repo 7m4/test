@@ -1,13 +1,13 @@
 // شاشة شرح التطبيق.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_radius.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/features/authentication/presentation/screens/login_screen.dart';
-import 'package:fix_my_city_application/features/onboarding/presentation/widgets/onboarding_layout.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_radius.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/features/authentication/presentation/screens/login_screen.dart';
+import 'package:fix_my_city_ui/features/onboarding/presentation/widgets/onboarding_layout.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -21,11 +21,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
 
   final List<(String, String, IconData)> _pages = const [
-    ('التعرّف على التطبيق', 'أرسل بلاغاً عن مشاكل الحي مثل الحفر وتراكم النفايات وانقطاع الإنارة وتلف الأرصفة.', Icons.location_city_outlined),
-    ('الموقع والقسم', 'حدّد مكان المشكلة بدقة على الخريطة ثم اختر القسم الإداري المسؤول.', Icons.map_outlined),
-    ('نوع المشكلة وتفاصيلها', 'اختر فئة المشكلة وأرفق صورة واضحة واكتب وصفاً مختصراً.', Icons.photo_camera_outlined),
-    ('مراجعة البلاغ وإرساله', 'راجع تفاصيل البلاغ قبل الإرسال واحتفظ برقم التتبع بعد نجاح العملية.', Icons.fact_check_outlined),
-    ('المتابعة والإشعارات', 'تابع حالة البلاغ وسجل التحديثات، وستظهر لك إشعارات تجريبية عند حدوث تغيير.', Icons.notifications_active_outlined),
+    (
+      'التعرّف على التطبيق',
+      'أرسل بلاغاً عن مشاكل الحي مثل الحفر وتراكم النفايات وانقطاع الإنارة وتلف الأرصفة.',
+      Icons.location_city_outlined,
+    ),
+    (
+      'الموقع والقسم',
+      'حدّد مكان المشكلة بدقة على الخريطة ثم اختر القسم الإداري المسؤول.',
+      Icons.map_outlined,
+    ),
+    (
+      'نوع المشكلة وتفاصيلها',
+      'اختر فئة المشكلة وأرفق صورة واضحة واكتب وصفاً مختصراً.',
+      Icons.photo_camera_outlined,
+    ),
+    (
+      'مراجعة البلاغ وإرساله',
+      'راجع تفاصيل البلاغ قبل الإرسال واحتفظ برقم التتبع بعد نجاح العملية.',
+      Icons.fact_check_outlined,
+    ),
+    (
+      'المتابعة والإشعارات',
+      'تابع حالة البلاغ وسجل التحديثات، وستظهر لك إشعارات تجريبية عند حدوث تغيير.',
+      Icons.notifications_active_outlined,
+    ),
   ];
 
   @override
@@ -78,13 +98,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 Icon(item.$3, size: AppSizes.size76, color: AppColors.primary),
                 const SizedBox(height: AppSpacing.gap28),
-                Text(item.$1, textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
+                Text(
+                  item.$1,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.screenTitle,
+                ),
                 const SizedBox(height: AppSpacing.md),
-                Text(item.$2, textAlign: TextAlign.center, style: const TextStyle(
-                  color: AppColors.text,
-                  height: 1.8,
-                  fontSize: AppFontSizes.bodyCompact,
-                )),
+                Text(
+                  item.$2,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.text,
+                    height: 1.8,
+                    fontSize: AppFontSizes.bodyCompact,
+                  ),
+                ),
               ],
             ),
           );

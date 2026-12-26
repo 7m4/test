@@ -1,13 +1,13 @@
 // عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/app_card.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
-import 'package:fix_my_city_application/core/theme/app_radius.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/widgets/app_card.dart';
+import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/core/theme/app_radius.dart';
 
 class TransferReportCard extends StatelessWidget {
   const TransferReportCard({super.key, required this.report});
@@ -32,7 +32,10 @@ class TransferReportCard extends StatelessWidget {
           Text(
             report.trackingNumber ?? report.id,
             textDirection: TextDirection.ltr,
-            style: const TextStyle(color: AppColors.hint, fontSize: AppFontSizes.caption),
+            style: const TextStyle(
+              color: AppColors.hint,
+              fontSize: AppFontSizes.caption,
+            ),
           ),
           const Divider(height: AppSizes.size20),
           Row(
@@ -51,7 +54,10 @@ class TransferReportCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.gap10),
               const Text(
                 'القسم الحالي',
-                style: TextStyle(color: AppColors.hint, fontSize: AppFontSizes.caption),
+                style: TextStyle(
+                  color: AppColors.hint,
+                  fontSize: AppFontSizes.caption,
+                ),
               ),
             ],
           ),

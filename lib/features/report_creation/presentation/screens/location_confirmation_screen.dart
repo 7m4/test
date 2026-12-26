@@ -4,16 +4,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_radius.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/app_card.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/widgets/report_step_scaffold.dart';
-import 'package:fix_my_city_application/core/widgets/app_button.dart';
-import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
-import 'package:fix_my_city_application/features/report_creation/logic/controllers/location_controller.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_radius.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/widgets/app_card.dart';
+import 'package:fix_my_city_ui/features/report_creation/presentation/widgets/report_step_scaffold.dart';
+import 'package:fix_my_city_ui/core/widgets/app_button.dart';
+import 'package:fix_my_city_ui/features/report_creation/data/models/report_draft.dart';
+import 'package:fix_my_city_ui/features/report_creation/logic/controllers/location_controller.dart';
 
 class LocationConfirmationScreen extends StatefulWidget {
   const LocationConfirmationScreen({

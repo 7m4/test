@@ -1,4 +1,4 @@
-package com.example.fix_my_city_application
+package com.example.fix_my_city_ui
 
 import io.flutter.embedding.android.FlutterActivity
 

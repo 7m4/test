@@ -1,8 +1,8 @@
 // عناصر حالات القائمة، بما فيها التذييل الخاص بالتحميل والتقسيم إلى صفحات.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
 
 class ReportsFooter extends StatelessWidget {
   const ReportsFooter({
@@ -34,10 +34,7 @@ class ReportsFooter extends StatelessWidget {
         child: Column(
           children: [
             Text(error!, textAlign: TextAlign.center),
-            TextButton(
-              onPressed: onRetry,
-              child: const Text('إعادة المحاولة'),
-            ),
+            TextButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
           ],
         ),
       );

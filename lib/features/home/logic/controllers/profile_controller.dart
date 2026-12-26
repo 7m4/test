@@ -1,9 +1,14 @@
 // منطق العمل ضمن واجهة المواطن؛ فصل العمليات عن بناء الواجهة.
-import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
+import 'package:fix_my_city_ui/repositories/auth_repository.dart';
 
 class ProfileController {
   final session = AuthSession.instance;
-  Future<void> update(String type, String value, String oldPassword, String newPassword) async {
+  Future<void> update(
+    String type,
+    String value,
+    String oldPassword,
+    String newPassword,
+  ) async {
     if (type == 'password') {
       await session.changePassword(oldPassword, newPassword);
     } else if (type == 'phone') {
@@ -12,5 +17,8 @@ class ProfileController {
       await session.changeEmail(value.trim());
     }
   }
-  Future<void> logout() async { await session.logout(); }
+
+  Future<void> logout() async {
+    await session.logout();
+  }
 }

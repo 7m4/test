@@ -1,16 +1,16 @@
 // الصفحة الرئيسية للمواطن؛ تعرض ملخص أحدث البلاغات وتفتح قائمة البلاغات.
-import 'package:fix_my_city_application/core/widgets/app_card.dart';
-import 'package:fix_my_city_application/core/widgets/section_title.dart';
-import 'package:fix_my_city_application/features/home/presentation/widgets/report_list_item_row.dart';
-import 'package:fix_my_city_application/features/reports/data/models/report_statistics.dart';
-import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
+import 'package:fix_my_city_ui/core/widgets/app_card.dart';
+import 'package:fix_my_city_ui/core/widgets/section_title.dart';
+import 'package:fix_my_city_ui/features/home/presentation/widgets/report_list_item_row.dart';
+import 'package:fix_my_city_ui/features/reports/data/models/report_statistics.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/screens/report_details_screen.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/features/authentication/data/repositories/auth_repository.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/widgets/app_bar.dart';
+import 'package:fix_my_city_ui/repositories/auth_repository.dart';
+import 'package:fix_my_city_ui/repositories/reports_repository.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -46,14 +46,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void _loadStatistics() {
     setState(() {
       _statistics = ReportRepository().getStatistics();
-    });
-  }
-
-  void _loadRecentReports() {
-    setState(() {
-      _recentReports =
-          widget.loadRecent?.call() ??
-          const ReportRepository().getMyReports(page: 1, size: 3);
     });
   }
 
@@ -198,7 +190,7 @@ class _HomeScreenState extends State<HomeScreen> {
             return Column(
               children: reports.map((r) {
                 return Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.gap22),
+                  padding: const EdgeInsets.only(top: AppSpacing.gap7),
                   child: ReportListItemRow(
                     issueType: "${r.issueTypeId}", // أو r.title حسب اسم الحقل في UserReportListItem
                     trackingNumber: r.trackingNumber,

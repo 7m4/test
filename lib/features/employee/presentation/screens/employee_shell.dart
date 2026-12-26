@@ -1,20 +1,21 @@
 // واجهة مسؤول المؤسسة؛ تنظم التبويبات وإجراءات الحساب والتنقل.
 import 'package:material_ui/material_ui.dart';
+import 'package:fix_my_city_ui/core/utilities/getters.dart';
 import 'package:latlong2/latlong.dart';
 
-import 'package:fix_my_city_application/features/home/presentation/screens/profile_screen.dart';
-import 'package:fix_my_city_application/features/employee/presentation/screens/duplicate_reports_screen.dart';
-import 'package:fix_my_city_application/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:fix_my_city_application/features/employee/presentation/screens/update_report_status_screen.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
-import 'package:fix_my_city_application/features/employee/data/organization_report_repository.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart' as shared;
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/features/employee/presentation/screens/manager_dashboard_screen.dart';
-import 'package:fix_my_city_application/features/employee/presentation/screens/report_details_screen.dart';
-import 'package:fix_my_city_application/features/employee/presentation/screens/transfer_report_screen.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/features/home/presentation/screens/profile_screen.dart';
+import 'package:fix_my_city_ui/features/employee/presentation/screens/duplicate_reports_screen.dart';
+import 'package:fix_my_city_ui/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:fix_my_city_ui/features/employee/presentation/screens/update_report_status_screen.dart';
+import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/repositories/organization_reports_repository.dart';
+import 'package:fix_my_city_ui/repositories/reports_repository.dart' as shared;
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/features/employee/presentation/screens/manager_dashboard_screen.dart';
+import 'package:fix_my_city_ui/features/employee/presentation/screens/report_details_screen.dart';
+import 'package:fix_my_city_ui/features/employee/presentation/screens/transfer_report_screen.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
 
 class EmployeeShell extends StatefulWidget {
   const EmployeeShell({super.key});
@@ -50,7 +51,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
     Map<String, dynamic> row, {
     List<String> history = const [],
   }) {
-    final label = shared.reportStatusLabel(row['status']);
+    final label = Getters.reportStatusLabel(row['status']);
     return SampleReport(
       id: row['id'].toString(),
       trackingNumber: row['trackingNumber']?.toString(),
@@ -82,7 +83,11 @@ class _EmployeeShellState extends State<EmployeeShell> {
     });
     try {
       final page = next ? _page + 1 : 1;
-      final rows = await _repository.list(page: page, status: _statusFilter, issueTypeId: _issueFilter);
+      final rows = await _repository.list(
+        page: page,
+        status: _statusFilter,
+        issueTypeId: _issueFilter,
+      );
       if (!mounted) return;
       setState(() {
         if (!next) _reports.clear();
@@ -110,10 +115,11 @@ class _EmployeeShellState extends State<EmployeeShell> {
       final detail = await _repository.details(report.id);
       final history = await _repository.history(report.id);
       int? potentialCount;
-      if (shared.reportStatusLabel(detail['status']) == 'جديد' &&
-          detail['linkedToReportId'] == null && (int.tryParse('${detail['linkedReportsCount']}') ?? 0) == 0) {
+      if (Getters.reportStatusLabel(detail['status']) == 'جديد' &&
+          detail['linkedToReportId'] == null &&
+          (int.tryParse('${detail['linkedReportsCount']}') ?? 0) == 0) {
         try {
-          potentialCount = (await _repository.potentialDuplicates(report.id)).length;
+          potentialCount = (await _repository.duplicates(report.id)).length;
         } catch (_) {
           // The review screen can retry independently. Do not hide report details.
         }
@@ -125,7 +131,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
           history: history
               .map(
                 (row) =>
-                    '${row['actionDate']} · ${shared.reportStatusLabel(row['newStatus'])} · ${row['updateNotes'] ?? ''}',
+                    '${row['actionDate']} · ${Getters.reportStatusLabel(row['newStatus'])} · ${row['updateNotes'] ?? ''}',
               )
               .toList(),
         );
@@ -143,10 +149,13 @@ class _EmployeeShellState extends State<EmployeeShell> {
     }
   }
 
-  bool get _closed => const ['تم الحل', 'مرفوض'].contains(_selectedReport?.status);
+  bool get _closed =>
+      const ['تم الحل', 'مرفوض'].contains(_selectedReport?.status);
   bool get _linked => _selectedDetails?['linkedToReportId'] != null;
-  bool get _hasChildren => (int.tryParse('${_selectedDetails?['linkedReportsCount']}') ?? 0) > 0;
-  bool get _canReview => _linked || _hasChildren || _selectedReport?.status == 'جديد';
+  bool get _hasChildren =>
+      (int.tryParse('${_selectedDetails?['linkedReportsCount']}') ?? 0) > 0;
+  bool get _canReview =>
+      _linked || _hasChildren || _selectedReport?.status == 'جديد';
 
   Future<void> _refreshAfterChange(SampleReport report) async {
     await _loadReports();
@@ -154,21 +163,31 @@ class _EmployeeShellState extends State<EmployeeShell> {
   }
 
   Future<void> _openStatus(SampleReport report) async {
-    final saved = await Navigator.push<bool>(context, MaterialPageRoute(
-      builder: (context) => Scaffold(body: SafeArea(child: UpdateReportStatusScreen(
-        report: report, onSave: (_, _, _) => Navigator.pop(context, true),
-        onCancel: () => Navigator.pop(context, false),
-      ))),
-    ));
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          body: SafeArea(
+            child: UpdateReportStatusScreen(
+              report: report,
+              onSave: (_, _, _) => Navigator.pop(context, true),
+              onCancel: () => Navigator.pop(context, false),
+            ),
+          ),
+        ),
+      ),
+    );
     if (!mounted || saved != true) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث حالة البلاغ.')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('تم تحديث حالة البلاغ.')));
     await _refreshAfterChange(report);
   }
 
   Future<void> _openDuplicates(SampleReport report) async {
-    await Navigator.push<void>(context, MaterialPageRoute(
-      builder: (_) => DuplicateReportsScreen(report: report),
-    ));
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => DuplicateReportsScreen(report: report)),
+    );
     if (mounted) await _refreshAfterChange(report);
   }
 
@@ -239,17 +258,41 @@ class _EmployeeShellState extends State<EmployeeShell> {
       Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            child: Row(children: [
-              Expanded(child: DropdownButtonFormField<int>(
-                initialValue: _issueFilter ?? 0, isExpanded: true,
-                decoration: const InputDecoration(labelText: 'نوع المشكلة'),
-                items: [const DropdownMenuItem<int>(value: 0, child: Text('جميع الأنواع')),
-                  for (final id in (_knownIssues.keys.toList()..sort())) DropdownMenuItem(value: id, child: Text(_knownIssues[id]!))],
-                onChanged: (id) { _issueFilter = id == 0 ? null : id; _loadReports(); },
-              )),
-              IconButton(onPressed: _loading ? null : () => _loadReports(), icon: const Icon(Icons.refresh), tooltip: 'تحديث البلاغات'),
-            ]),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    initialValue: _issueFilter ?? 0,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'نوع المشكلة'),
+                    items: [
+                      const DropdownMenuItem<int>(
+                        value: 0,
+                        child: Text('جميع الأنواع'),
+                      ),
+                      for (final id in (_knownIssues.keys.toList()..sort()))
+                        DropdownMenuItem(
+                          value: id,
+                          child: Text(_knownIssues[id]!),
+                        ),
+                    ],
+                    onChanged: (id) {
+                      _issueFilter = id == 0 ? null : id;
+                      _loadReports();
+                    },
+                  ),
+                ),
+                IconButton(
+                  onPressed: _loading ? null : () => _loadReports(),
+                  icon: const Icon(Icons.refresh),
+                  tooltip: 'تحديث البلاغات',
+                ),
+              ],
+            ),
           ),
           Expanded(
             child: ManagerDashboardScreen(
@@ -309,16 +352,22 @@ class _EmployeeShellState extends State<EmployeeShell> {
                           _selectedReport = null;
                           _selectedDetails = null;
                         }),
-                        onEditStatus: _closed ? null : () => _openStatus(_selectedReport!),
+                        onEditStatus: _closed
+                            ? null
+                            : () => _openStatus(_selectedReport!),
                         onTransferReport:
-                            _openingTransfer || _linked || _hasChildren ||
+                            _openingTransfer ||
+                                _linked ||
+                                _hasChildren ||
                                 [
                                   'تم الحل',
                                   'مرفوض',
                                 ].contains(_selectedReport!.status)
                             ? null
                             : () => _openTransfer(_selectedReport!),
-                        onReviewDuplicates: _canReview ? () => _openDuplicates(_selectedReport!) : null,
+                        onReviewDuplicates: _canReview
+                            ? () => _openDuplicates(_selectedReport!)
+                            : null,
                         potentialCount: _potentialCount,
                       )
                     : IndexedStack(index: _tab, children: pages),

@@ -1,7 +1,7 @@
 // مصدر مركزي لاسم الخط وأحجامه وأنماط النص المتكررة.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
 
 class AppTextStyles {
   AppTextStyles._();
@@ -18,30 +18,37 @@ class AppTextStyles {
 
   // أنواع النص في نموذج البلاغ (خط Cairo كما في ملف Figma).
   static const reportHeader = TextStyle(
-    fontSize: AppFontSizes.title21, fontWeight: FontWeight.bold,
+    fontSize: AppFontSizes.title21,
+    fontWeight: FontWeight.bold,
     color: AppColors.navy,
   );
   static const reportHeading = TextStyle(
-    fontSize: AppFontSizes.title, fontWeight: FontWeight.bold,
+    fontSize: AppFontSizes.title,
+    fontWeight: FontWeight.bold,
     color: AppColors.navy,
   );
   static const reportStep = TextStyle(
-    fontSize: AppFontSizes.micro, fontWeight: FontWeight.w500,
+    fontSize: AppFontSizes.micro,
+    fontWeight: FontWeight.w500,
     color: AppColors.primary,
   );
   static const reportBody = TextStyle(
-    fontSize: AppFontSizes.hint, color: AppColors.text,
+    fontSize: AppFontSizes.hint,
+    color: AppColors.text,
   );
   static const reportLabel = TextStyle(
-    fontSize: AppFontSizes.micro, fontWeight: FontWeight.w500,
+    fontSize: AppFontSizes.micro,
+    fontWeight: FontWeight.w500,
     color: AppColors.text,
   );
   static const reportValue = TextStyle(
-    fontSize: AppFontSizes.hint, fontWeight: FontWeight.w600,
+    fontSize: AppFontSizes.hint,
+    fontWeight: FontWeight.w600,
     color: AppColors.navy,
   );
   static const reportButton = TextStyle(
-    fontSize: AppFontSizes.bodyCompact, fontWeight: FontWeight.bold,
+    fontSize: AppFontSizes.bodyCompact,
+    fontWeight: FontWeight.bold,
   );
   static const TextStyle appBarLogo = TextStyle(
     fontSize: AppFontSizes.titleLarge,

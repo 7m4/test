@@ -1,12 +1,12 @@
 // عرض سجل تغيرات الحالة المسترجع من الخادم.
-import 'package:fix_my_city_application/core/widgets/section_title.dart';
-import 'package:fix_my_city_application/features/reports/presentation/widgets/report_history_row.dart';
+import 'package:fix_my_city_ui/core/widgets/section_title.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/widgets/report_history_row.dart';
+import 'package:fix_my_city_ui/repositories/reports_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/widgets/app_bar.dart';
-import 'package:fix_my_city_application/core/widgets/app_card.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/widgets/app_bar.dart';
+import 'package:fix_my_city_ui/core/widgets/app_card.dart';
 
 class ReportHistoryScreen extends StatefulWidget {
   const ReportHistoryScreen({
@@ -58,6 +58,7 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
           );
         }
         final records = snapshot.data ?? [];
+        debugPrint('History records: $records');
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.page),
           children: [
@@ -74,8 +75,8 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
                 child: AppCard(
                   child: ReportHistoryRow(
                     date: record['actionDate']?.toString() ?? '-',
-                    status: record['newStatus'],
-                    Note:
+                    status: record['newStatus'] as int,
+                    note:
                         record['updateNotes']?.toString() ?? 'لا توجد ملاحظات',
                   ),
                 ),

@@ -1,8 +1,8 @@
 // حقل داخل بطاقة مراجعة واحدة: العنوان صغير والقيمة أسفله كما في Figma.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 
 class ReportSummaryItem extends StatelessWidget {
   const ReportSummaryItem(this.title, this.value, {super.key});

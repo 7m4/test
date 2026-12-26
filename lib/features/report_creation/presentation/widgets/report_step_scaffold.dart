@@ -2,10 +2,10 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 
 class ReportStepScaffold extends StatelessWidget {
   final String title;
@@ -46,7 +46,9 @@ class ReportStepScaffold extends StatelessWidget {
               Material(
                 color: whiteHeader ? AppColors.surface : AppColors.background,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
                   child: SizedBox(
                     height: AppSizes.reportHeaderHeight,
                     child: Row(
@@ -71,7 +73,10 @@ class ReportStepScaffold extends StatelessWidget {
               if (step != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.sm,
+                    AppSpacing.lg,
+                    AppSpacing.xs,
+                    AppSpacing.lg,
+                    AppSpacing.sm,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

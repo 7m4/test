@@ -1,15 +1,15 @@
 // شاشة ضمن إنشاء البلاغ؛ تعرض البيانات وتستقبل أحداث المستخدم.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/features/report_creation/data/models/report_draft.dart';
-import 'package:fix_my_city_application/features/report_creation/logic/report_submission.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/screens/department_selection_screen.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/screens/image_upload_screen.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/screens/issue_type_screen.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/screens/location_confirmation_screen.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/screens/problem_description_screen.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/screens/report_summary_screen.dart';
-import 'package:fix_my_city_application/features/report_creation/presentation/screens/submission_success_screen.dart';
+import 'package:fix_my_city_ui/features/report_creation/data/models/report_draft.dart';
+import 'package:fix_my_city_ui/features/report_creation/logic/report_submission.dart';
+import 'package:fix_my_city_ui/features/report_creation/presentation/screens/department_selection_screen.dart';
+import 'package:fix_my_city_ui/features/report_creation/presentation/screens/image_upload_screen.dart';
+import 'package:fix_my_city_ui/features/report_creation/presentation/screens/issue_type_screen.dart';
+import 'package:fix_my_city_ui/features/report_creation/presentation/screens/location_confirmation_screen.dart';
+import 'package:fix_my_city_ui/features/report_creation/presentation/screens/problem_description_screen.dart';
+import 'package:fix_my_city_ui/features/report_creation/presentation/screens/report_summary_screen.dart';
+import 'package:fix_my_city_ui/features/report_creation/presentation/screens/submission_success_screen.dart';
 
 /// الشاشة الأب للنموذج: هي وحدها تملك البيانات وتتحكم في التنقل والإرسال.
 /// كل خطوة تستقبل نفس ReportDraft عبر الـ constructor.
@@ -56,10 +56,18 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('إلغاء البلاغ؟'),
-        content: const Text('ستفقد البيانات التي أدخلتها إذا عدت إلى الرئيسية.'),
+        content: const Text(
+          'ستفقد البيانات التي أدخلتها إذا عدت إلى الرئيسية.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('متابعة البلاغ')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('إلغاء البلاغ')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('متابعة البلاغ'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('إلغاء البلاغ'),
+          ),
         ],
       ),
     );
@@ -91,9 +99,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
       // في حال فشل الطلب تبقى المسودة كما هي ليتمكن المستخدم من المحاولة.
       setState(() => _sending = false);
     }
@@ -105,15 +112,27 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     if (index != _step) return const SizedBox.shrink();
     switch (index) {
       case 0:
-        return LocationConfirmationScreen(draft: _draft, onNext: _next, onBack: _back);
+        return LocationConfirmationScreen(
+          draft: _draft,
+          onNext: _next,
+          onBack: _back,
+        );
       case 1:
-        return DepartmentSelectionScreen(draft: _draft, onNext: _next, onBack: _back);
+        return DepartmentSelectionScreen(
+          draft: _draft,
+          onNext: _next,
+          onBack: _back,
+        );
       case 2:
         return IssueTypeScreen(draft: _draft, onNext: _next, onBack: _back);
       case 3:
         return ImageUploadScreen(draft: _draft, onNext: _next, onBack: _back);
       case 4:
-        return ProblemDescriptionScreen(draft: _draft, onNext: _next, onBack: _back);
+        return ProblemDescriptionScreen(
+          draft: _draft,
+          onNext: _next,
+          onBack: _back,
+        );
       case 5:
         return ReportSummaryScreen(
           draft: _draft,
@@ -139,7 +158,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       },
       child: PageView.builder(
         controller: _pageController,
-        physics: const NeverScrollableScrollPhysics(), // لا نتجاوز التحقق بالسحب.
+        physics:
+            const NeverScrollableScrollPhysics(), // لا نتجاوز التحقق بالسحب.
         itemCount: _lastStep + 1,
         itemBuilder: (context, index) => _buildStep(index),
       ),

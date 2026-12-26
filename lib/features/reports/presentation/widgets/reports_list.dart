@@ -1,12 +1,11 @@
 // عنصر عرض قابل لإعادة الاستخدام ضمن بلاغات المواطن؛ يستقبل مدخلاته عبر Constructor.
-import 'package:fix_my_city_application/features/home/presentation/widgets/report_list_item_row.dart';
+import 'package:fix_my_city_ui/features/home/presentation/widgets/report_list_item_row.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/widgets/reports_states.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/features/reports/data/repositories/report_repository.dart';
-import 'package:fix_my_city_application/features/reports/presentation/screens/report_details_screen.dart';
-import 'package:fix_my_city_application/features/reports/presentation/widgets/report_card.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/repositories/reports_repository.dart';
+import 'package:fix_my_city_ui/features/reports/presentation/screens/report_details_screen.dart';
 
 class ReportsList extends StatelessWidget {
   const ReportsList({
@@ -42,16 +41,17 @@ class ReportsList extends StatelessWidget {
       ),
       itemCount: reports.length + 1,
       itemBuilder: (context, index) {
-        if (index == reports.length) return _footer();
+        if (index == reports.length) {
+          return ReportsFooter(
+            loading: isLoadingMore,
+            hasMore: hasMore,
+            error: loadMoreError,
+            onRetry: onLoadMore,
+          );
+        }
         final item = reports[index];
         return Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.between),
-          // child: ReportCard(onTap: () => Navigator.push(context, MaterialPageRoute(
-          //   builder: (_) => ReportDetailsScreen(report: {'id': item.id}),
-          // )), report: {
-          //   'location': 'الجهة المسؤولة: ${item.organizationId}',
-
-          // }),
+          padding: const EdgeInsets.only(bottom: AppSpacing.gap7),
           child: ReportListItemRow(
             issueType: "${item.issueTypeId}",
             trackingNumber: item.trackingNumber,
@@ -68,39 +68,4 @@ class ReportsList extends StatelessWidget {
       },
     ),
   );
-
-  Widget _footer() {
-    if (isLoadingMore) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSpacing.page),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
-    if (loadMoreError != null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.between),
-        child: Column(
-          children: [
-            Text(loadMoreError!, textAlign: TextAlign.center),
-            TextButton(
-              onPressed: onLoadMore,
-              child: const Text('إعادة المحاولة'),
-            ),
-          ],
-        ),
-      );
-    }
-    if (!hasMore) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSpacing.md),
-        child: Center(
-          child: Text(
-            'تم عرض جميع البلاغات',
-            style: TextStyle(color: AppColors.text),
-          ),
-        ),
-      );
-    }
-    return const SizedBox(height: AppSpacing.lg);
-  }
 }

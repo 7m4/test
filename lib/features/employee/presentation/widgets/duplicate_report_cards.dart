@@ -1,13 +1,14 @@
 // عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
 import 'package:material_ui/material_ui.dart';
 
-import 'package:fix_my_city_application/core/theme/app_colors.dart';
-import 'package:fix_my_city_application/core/theme/app_radius.dart';
-import 'package:fix_my_city_application/core/theme/app_sizes.dart';
-import 'package:fix_my_city_application/core/theme/app_spacing.dart';
-import 'package:fix_my_city_application/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_application/core/widgets/status_chip.dart';
-import 'package:fix_my_city_application/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/core/theme/app_colors.dart';
+import 'package:fix_my_city_ui/core/theme/app_radius.dart';
+import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
+import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
+import 'package:fix_my_city_ui/core/widgets/status_chip.dart';
+import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+
 class PrimaryDuplicateReportCard extends StatelessWidget {
   const PrimaryDuplicateReportCard({super.key, required this.primaryReport});
   final SampleReport primaryReport;
@@ -29,7 +30,10 @@ class PrimaryDuplicateReportCard extends StatelessWidget {
               StatusChip(status: primaryReport.status),
               const Text(
                 'البلاغ الحالي',
-                style: TextStyle(color: AppColors.hint, fontSize: AppFontSizes.micro),
+                style: TextStyle(
+                  color: AppColors.hint,
+                  fontSize: AppFontSizes.micro,
+                ),
               ),
             ],
           ),
@@ -62,10 +66,14 @@ class PrimaryDuplicateReportCard extends StatelessWidget {
       ),
     );
   }
-
 }
+
 class CandidateDuplicateReportCard extends StatelessWidget {
-  const CandidateDuplicateReportCard({super.key, required this.report, required this.onReviewReport});
+  const CandidateDuplicateReportCard({
+    super.key,
+    required this.report,
+    required this.onReviewReport,
+  });
   final SampleReport report;
   final ValueChanged<SampleReport> onReviewReport;
   @override
@@ -85,13 +93,18 @@ class CandidateDuplicateReportCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gap9, vertical: AppSpacing.gap5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gap9,
+                  vertical: AppSpacing.gap5,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(AppRadius.radius9),
                 ),
                 child: Text(
-                  report.duplicateDistance.isEmpty ? 'مرشح للتكرار' : 'يبعد ${report.duplicateDistance}',
+                  report.duplicateDistance.isEmpty
+                      ? 'مرشح للتكرار'
+                      : 'يبعد ${report.duplicateDistance}',
                   style: const TextStyle(
                     color: AppColors.primary,
                     fontSize: AppFontSizes.tiny,
@@ -117,7 +130,10 @@ class CandidateDuplicateReportCard extends StatelessWidget {
             report.trackingNumber ?? report.id,
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.right,
-            style: const TextStyle(color: AppColors.hint, fontSize: AppFontSizes.micro),
+            style: const TextStyle(
+              color: AppColors.hint,
+              fontSize: AppFontSizes.micro,
+            ),
           ),
           const SizedBox(height: AppSpacing.gap7),
           _infoRow(Icons.location_on_outlined, report.location),
@@ -125,7 +141,10 @@ class CandidateDuplicateReportCard extends StatelessWidget {
           Text(
             report.duplicateSimilarity,
             textAlign: TextAlign.right,
-            style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.micro),
+            style: const TextStyle(
+              color: AppColors.text,
+              fontSize: AppFontSizes.micro,
+            ),
           ),
           const SizedBox(height: AppSpacing.gap13),
           OutlinedButton.icon(
@@ -145,22 +164,24 @@ class CandidateDuplicateReportCard extends StatelessWidget {
       ),
     );
   }
-
 }
-  Widget _infoRow(IconData icon, String text) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Flexible(
-          child: Text(
-            text,
-            textAlign: TextAlign.right,
-            style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.micro),
+
+Widget _infoRow(IconData icon, String text) {
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.end,
+    children: [
+      Flexible(
+        child: Text(
+          text,
+          textAlign: TextAlign.right,
+          style: const TextStyle(
+            color: AppColors.text,
+            fontSize: AppFontSizes.micro,
           ),
         ),
-        const SizedBox(width: AppSpacing.gap6),
-        Icon(icon, color: AppColors.hint, size: AppSizes.size15),
-      ],
-    );
-  }
-
+      ),
+      const SizedBox(width: AppSpacing.gap6),
+      Icon(icon, color: AppColors.hint, size: AppSizes.size15),
+    ],
+  );
+}
