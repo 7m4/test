@@ -8,11 +8,17 @@ class Getters {
   static (Color, Color) getChipColorByStatusId(int status) => switch (status) {
     0 => (AppColors.warning, AppColors.warningLight),
     1 => (AppColors.primary, AppColors.primaryLight),
-    3 => (AppColors.warning, AppColors.warningLight),
+    3 => (AppColors.primary, AppColors.primaryLight),
     4 => (AppColors.success, AppColors.successLight),
     5 => (AppColors.error, AppColors.errorLight),
     _ => (AppColors.white, AppColors.hint),
   };
+
+  static (Color, Color) reportStatusColors(dynamic status) {
+    final label = reportStatusLabel(status);
+    final id = reportStatusId(label);
+    return getChipColorByStatusId(id ?? -1);
+  }
 
   /// Converts backend enum values or known labels into the Arabic UI label.
   static String reportStatusLabel(dynamic status) {
