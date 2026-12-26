@@ -34,7 +34,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
   bool _openingTransfer = false;
   int? _potentialCount;
   int? _statusFilter;
-  int? _issueFilter;
+  Set<int> _issueFilters = {};
   final Map<int, String> _knownIssues = {};
 
   final _repository = const OrganizationReportRepository();
@@ -92,21 +92,34 @@ class _EmployeeShellState extends State<EmployeeShell> {
       _loading = true;
       _error = null;
     });
+
     try {
       final page = next ? _page + 1 : 1;
+
       final rows = await _repository.list(
         page: page,
         status: _statusFilter,
-        issueTypeId: _issueFilter,
+        issueTypeIds: _issueFilters.toList(),
       );
+
       if (!mounted) return;
+
       setState(() {
         if (!next) _reports.clear();
+
         _reports.addAll(rows.map((row) => _fromJson(row)));
+
         for (final row in rows) {
-          final id = int.tryParse('${row['issueType']}');
-          if (id != null) _knownIssues.putIfAbsent(id, () => 'نوع المشكلة $id');
+          final id = int.tryParse('${row['issueTypeId']}');
+
+          if (id != null) {
+            _knownIssues.putIfAbsent(
+              id,
+              () => row['issueTypeName']?.toString() ?? 'نوع المشكلة $id',
+            );
+          }
         }
+
         _page = page;
         _hasMore = rows.length == 20;
       });
@@ -370,54 +383,32 @@ class _EmployeeShellState extends State<EmployeeShell> {
     final pages = [
       Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<int>(
-                    initialValue: _issueFilter ?? 0,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'نوع المشكلة'),
-                    items: [
-                      const DropdownMenuItem<int>(
-                        value: 0,
-                        child: Text('جميع الأنواع'),
-                      ),
-                      for (final id in (_knownIssues.keys.toList()..sort()))
-                        DropdownMenuItem(
-                          value: id,
-                          child: Text(_knownIssues[id]!),
-                        ),
-                    ],
-                    onChanged: (id) {
-                      _issueFilter = id == 0 ? null : id;
-                      _loadReports();
-                    },
-                  ),
-                ),
-                IconButton(
-                  onPressed: _loading ? null : () => _loadReports(),
-                  icon: const Icon(Icons.refresh),
-                  tooltip: 'تحديث البلاغات',
-                ),
-              ],
-            ),
-          ),
           Expanded(
             child: ManagerDashboardScreen(
               reports: _reports,
+
               selectedStatus: _statusFilter,
+
               onStatusSelected: (status) {
                 _statusFilter = status;
                 _loadReports();
               },
+
+              issueTypes: _knownIssues,
+
+              selectedIssues: _issueFilters,
+
+              onIssuesSelected: (ids) {
+                _issueFilters = ids;
+                _loadReports();
+              },
+
+              onRefresh: _loading ? null : () => _loadReports(),
+
               onReportTap: _openReport,
             ),
           ),
+
           if (_hasMore && _reports.isNotEmpty)
             TextButton(
               onPressed: _loading ? null : () => _loadReports(next: true),

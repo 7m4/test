@@ -7,15 +7,23 @@ class OrganizationReportRepository {
     int page = 1,
     int size = 20,
     int? status,
-    int? issueTypeId,
+    List<int>? issueTypeIds,
   }) async {
     var rows = EmployeeReportsData.reports.map(_toMap).toList();
+
+    // الفلترة حسب حالة البلاغ
     if (status != null) {
       rows = rows.where((r) => r['statusCode'] == status).toList();
     }
-    if (issueTypeId != null) {
-      rows = rows.where((r) => r['issueTypeId'] == issueTypeId).toList();
+
+    // الفلترة حسب أنواع البلاغات المحددة
+    if (issueTypeIds != null && issueTypeIds.isNotEmpty) {
+      rows = rows
+          .where((r) => issueTypeIds.contains(r['issueTypeId']))
+          .toList();
     }
+
+    // تقسيم النتائج إلى صفحات
     return rows.skip((page - 1) * size).take(size).toList();
   }
 
