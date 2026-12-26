@@ -47,8 +47,9 @@ class _DuplicateReportsScreenState extends State<DuplicateReportsScreen> {
     // report has child reports; for a linked report show its parent instead.
     final children = parent == null ? await repo.duplicates(widget.report.id) : <Map<String, dynamic>>[];
     final currentStatus = Getters.reportStatusLabel(details['status']);
-    final potential = parent == null && children.isEmpty && currentStatus == 'جديد'
-        ? await repo.duplicates(widget.report.id) : <Map<String, dynamic>>[];
+    // `children` already came from the repository. Avoid repeating the same
+    // read when it is empty; there is no separate potential-duplicates query.
+    final potential = <Map<String, dynamic>>[];
     return _DuplicateData(details, parent, children, potential);
   }
 
