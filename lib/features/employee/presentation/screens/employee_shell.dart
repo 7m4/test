@@ -113,7 +113,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
       if (Getters.reportStatusLabel(detail['status']) == 'جديد' &&
           detail['linkedToReportId'] == null && (int.tryParse('${detail['linkedReportsCount']}') ?? 0) == 0) {
         try {
-          potentialCount = (await _repository.potentialDuplicates(report.id)).length;
+          potentialCount = (await _repository.duplicates(report.id)).length;
         } catch (_) {
           // The review screen can retry independently. Do not hide report details.
         }
