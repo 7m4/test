@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fix_my_city_ui/core/utilities/getters.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:fix_my_city_ui/features/admin/data/models/admin_models.dart';
+import 'package:fix_my_city_ui/features/admin/presentation/screens/reports_map_screen.dart';
+
 import 'package:fix_my_city_ui/features/home/presentation/screens/profile_screen.dart';
 import 'package:fix_my_city_ui/features/employee/presentation/screens/duplicate_reports_screen.dart';
 import 'package:fix_my_city_ui/features/notifications/presentation/screens/notifications_screen.dart';
@@ -36,6 +39,14 @@ class _EmployeeShellState extends State<EmployeeShell> {
 
   final _repository = const OrganizationReportRepository();
   final List<SampleReport> _reports = [];
+
+  // بيانات الخريطة مستقلة عن فلاتر لوحة القسم.
+  final List<CityReport> _mapReports = [];
+  int? _mapStatus;
+  bool _mapLoading = false;
+  String? _mapError;
+  int _mapRevision = 0;
+  static const _mapPageSize = 20;
   bool _loading = true;
   String? _error;
   int _page = 1;
@@ -106,20 +117,119 @@ class _EmployeeShellState extends State<EmployeeShell> {
     }
   }
 
-  Future<void> _openReport(SampleReport report) async {
+  // تحويل بيانات الـ Backend إلى نموذج الخريطة المشتركة.
+  CityReport _mapReportFromJson(Map<String, dynamic> row) {
+    final lat = double.tryParse('${row['latitude']}');
+    final lon = double.tryParse('${row['longitude']}');
+    final hasLocation =
+        lat != null &&
+        lon != null &&
+        lat.isFinite &&
+        lon.isFinite &&
+        lat.abs() <= 90 &&
+        lon.abs() <= 180;
+
+    return CityReport(
+      row['id'].toString(),
+      (row['issueTypeName'] ?? 'بلاغ رقم ${row['trackingNumber'] ?? row['id']}')
+          .toString(),
+      row['organizationName']?.toString() ?? 'المؤسسة الحالية',
+      Getters.reportStatusLabel(row['status']),
+      hasLocation ? '$lat, $lon' : 'غير متاح',
+      row['createdAt']?.toString() ?? '',
+      latitude: hasLocation ? lat : null,
+      longitude: hasLocation ? lon : null,
+    );
+  }
+
+  // جلب بلاغات المؤسسة فقط من المستودع الموجود، دون فلترة محلية.
+  Future<void> _loadMapReports() async {
+    final revision = ++_mapRevision;
+    final status = _mapStatus;
+
+    setState(() {
+      _mapLoading = true;
+      _mapError = null;
+      _mapReports.clear();
+    });
+
+    try {
+      final reports = <CityReport>[];
+      final ids = <String>{};
+      int page = 1;
+
+      while (true) {
+        final rows = await _repository.list(
+          page: page,
+          size: _mapPageSize,
+          status: status,
+        );
+
+        if (!mounted || revision != _mapRevision) return;
+
+        final previousCount = reports.length;
+        for (final row in rows) {
+          final id = row['id']?.toString();
+          if (id == null || id.isEmpty || !ids.add(id)) continue;
+          reports.add(_mapReportFromJson(row));
+        }
+
+        if (rows.length < _mapPageSize) break;
+
+        // منع التكرار بلا نهاية إذا لم يحترم الخادم رقم الصفحة.
+        if (reports.length == previousCount) {
+          throw StateError('تعذر تحميل الصفحة التالية من البلاغات.');
+        }
+
+        page++;
+      }
+
+      setState(() {
+        _mapReports.addAll(reports);
+      });
+    } catch (error) {
+      if (mounted && revision == _mapRevision) {
+        setState(() => _mapError = error.toString());
+      }
+    } finally {
+      if (mounted && revision == _mapRevision) {
+        setState(() => _mapLoading = false);
+      }
+    }
+  }
+
+  void _selectTab(int index) {
+    final changed = _tab != index;
+
+    setState(() {
+      _tab = index;
+      _selectedReport = null;
+      _selectedDetails = null;
+    });
+
+    if (changed && index == 1) {
+      _loadMapReports();
+    }
+  }
+
+  Future<void> _openReport(SampleReport report) => _openReportById(report.id);
+
+  Future<void> _openMapReport(CityReport report) => _openReportById(report.id);
+
+  Future<void> _openReportById(String reportId) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final detail = await _repository.details(report.id);
-      final history = await _repository.history(report.id);
+      final detail = await _repository.details(reportId);
+      final history = await _repository.history(reportId);
       int? potentialCount;
       if (Getters.reportStatusLabel(detail['status']) == 'جديد' &&
           detail['linkedToReportId'] == null &&
           (int.tryParse('${detail['linkedReportsCount']}') ?? 0) == 0) {
         try {
-          potentialCount = (await _repository.duplicates(report.id)).length;
+          potentialCount = (await _repository.duplicates(reportId)).length;
         } catch (_) {
           // The review screen can retry independently. Do not hide report details.
         }
@@ -159,6 +269,8 @@ class _EmployeeShellState extends State<EmployeeShell> {
 
   Future<void> _refreshAfterChange(SampleReport report) async {
     await _loadReports();
+    if (!mounted) return;
+    if (_tab == 1) await _loadMapReports();
     if (mounted) await _openReport(report);
   }
 
@@ -241,6 +353,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('تم تحويل البلاغ.')));
       await _loadReports();
+      if (mounted && _tab == 1) await _loadMapReports();
     } catch (error) {
       if (mounted) {
         final message = error is StateError ? error.message : error.toString();
@@ -312,8 +425,28 @@ class _EmployeeShellState extends State<EmployeeShell> {
             ),
         ],
       ),
-      const Center(
-        child: Text('خريطة البلاغات غير متاحة حتى ربط الإحداثيات الفعلية.'),
+      Column(
+        children: [
+          if (_mapLoading) const LinearProgressIndicator(),
+          if (_mapError != null)
+            TextButton(
+              onPressed: _loadMapReports,
+              child: const Text('تعذر تحميل البلاغات - إعادة المحاولة'),
+            ),
+          Expanded(
+            child: ReportsMapScreen(
+              reports: _mapReports,
+              departments: const [],
+              departmentMode: true,
+              available: !_mapLoading && _mapError == null,
+              onReportTap: _openMapReport,
+              onStatusChanged: (status) {
+                _mapStatus = status;
+                _loadMapReports();
+              },
+            ),
+          ),
+        ],
       ),
       const NotificationsScreen(organizationMode: true),
       const ProfileScreen(),
@@ -329,23 +462,31 @@ class _EmployeeShellState extends State<EmployeeShell> {
             child: Scaffold(
               backgroundColor: AppColors.background,
               body: SafeArea(
-                child: _loading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _error != null
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(_error!),
-                            TextButton(
-                              onPressed: () => _loadReports(),
-                              child: const Text('إعادة المحاولة'),
-                            ),
-                          ],
-                        ),
-                      )
-                    : _selectedReport != null
-                    ? ReportDetailsScreen(
+                child: IndexedStack(
+                  index: _loading
+                      ? 4
+                      : _error != null
+                      ? 5
+                      : _selectedReport != null
+                      ? 6
+                      : _tab,
+                  children: [
+                    ...pages,
+                    const Center(child: CircularProgressIndicator()),
+                    Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_error ?? ''),
+                          TextButton(
+                            onPressed: () => _loadReports(),
+                            child: const Text('إعادة المحاولة'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_selectedReport != null)
+                      ReportDetailsScreen(
                         report: _selectedReport!,
                         reportData: _selectedDetails!,
                         onBack: () => setState(() {
@@ -370,17 +511,14 @@ class _EmployeeShellState extends State<EmployeeShell> {
                             : null,
                         potentialCount: _potentialCount,
                       )
-                    : IndexedStack(index: _tab, children: pages),
+                    else
+                      const SizedBox.shrink(),
+                  ],
+                ),
               ),
               bottomNavigationBar: NavigationBar(
                 selectedIndex: _tab,
-                onDestinationSelected: (index) {
-                  setState(() {
-                    _tab = index;
-                    _selectedReport = null;
-                    _selectedDetails = null;
-                  });
-                },
+                onDestinationSelected: _selectTab,
                 destinations: const [
                   NavigationDestination(
                     icon: Icon(Icons.home_outlined),

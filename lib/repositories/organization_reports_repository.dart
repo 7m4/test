@@ -24,16 +24,14 @@ class OrganizationReportRepository {
     final r = _find(id);
     return [
       {
-        'status': 'تم استلام البلاغ',
-        'createdAt': r.date,
-        'notes': 'تم تسجيل البلاغ.',
+        'newStatus': 0,
+        'actionDate': '2026-11-15T10:30:00',
+        'updateNotes': 'تم تسجيل البلاغ محلياً.',
       },
       {
-        'status': r.status,
-        'createdAt': r.lastUpdated.isEmpty ? r.date : r.lastUpdated,
-        'notes': r.actionHistory.isEmpty
-            ? 'تحديث تجريبي.'
-            : r.actionHistory.last,
+        'newStatus': 1,
+        'actionDate': '2026-11-15T11:00:00',
+        'updateNotes': 'تمت الموافقة على البلاغ.',
       },
     ];
   }

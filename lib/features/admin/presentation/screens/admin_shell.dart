@@ -27,6 +27,14 @@ class _AdminShellState extends State<AdminShell> {
 
   final _departments = <Department>[];
 
+  // بيانات الخريطة مستقلة عن بيانات إدارة الأقسام.
+  final _mapReports = <CityReport>[];
+  int? _mapStatus;
+  int? _mapOrganizationId;
+  bool _mapLoading = false;
+  String? _mapError;
+  int _mapRevision = 0;
+
   int _page = 1;
   bool _hasMore = true;
   bool _loading = true;
@@ -52,6 +60,64 @@ class _AdminShellState extends State<AdminShell> {
         builder: (_) => ReportDetailsScreen(report: {'id': report.id}),
       ),
     );
+  }
+
+  // تحميل بلاغات الخريطة من الخادم حسب الفلاتر المختارة.
+  Future<void> _loadMapReports() async {
+    final revision = ++_mapRevision;
+    final status = _mapStatus;
+    final organizationId = _mapOrganizationId;
+
+    setState(() {
+      _mapLoading = true;
+      _mapError = null;
+      _mapReports.clear();
+    });
+
+    try {
+      final reports = <CityReport>[];
+      final ids = <String>{};
+      int page = 1;
+
+      while (true) {
+        final rows = await widget.repository.getReports(
+          page: page,
+          size: _size,
+          status: status,
+          organizationId: organizationId,
+        );
+
+        if (!mounted || revision != _mapRevision) return;
+
+        final previousCount = reports.length;
+        reports.addAll(rows.where((report) => ids.add(report.id)));
+
+        // منع تكرار الطلب بلا نهاية إذا أعاد الخادم الصفحة نفسها.
+        if (rows.length < _size || reports.length == previousCount) {
+          break;
+        }
+
+        page++;
+      }
+
+      setState(() {
+        _mapReports.addAll(reports);
+      });
+    } catch (error) {
+      if (mounted && revision == _mapRevision) {
+        setState(() {
+          _mapError = error.toString();
+        });
+
+        _showMessage(error.toString());
+      }
+    } finally {
+      if (mounted && revision == _mapRevision) {
+        setState(() {
+          _mapLoading = false;
+        });
+      }
+    }
   }
 
   // تحميل الأقسام من الخادم
@@ -103,6 +169,10 @@ class _AdminShellState extends State<AdminShell> {
     setState(() {
       _tab = index;
     });
+
+    if (index == 2) {
+      _loadMapReports();
+    }
   }
 
   // إضافة قسم جديد
@@ -182,7 +252,6 @@ class _AdminShellState extends State<AdminShell> {
     setState(() => _changingStatus = true);
 
     final newStatus = !department.active;
-
     final action = newStatus ? 'تفعيل القسم' : 'تعطيل القسم';
 
     try {
@@ -291,235 +360,22 @@ class _AdminShellState extends State<AdminShell> {
             : null,
       ),
 
-      // خريطة البلاغات
-      // const ReportsMapScreen(
-      //   reports: [],
-      //   departments: [],
-      //   onReportTap: null,
-      //   available: false,
-      // ),
+      // خريطة البلاغات العامة
       ReportsMapScreen(
-        reports: [
-          // عمان - تجمع 5 بلاغات
-          CityReport(
-            'FMC-1001',
-            'حفرة في الطريق',
-            'قسم الطرق',
-            'قيد التنفيذ',
-            'عمان - الجبيهة',
-            '2026/12/26',
-            latitude: 32.0250,
-            longitude: 35.8750,
-          ),
-          CityReport(
-            'FMC-1002',
-            'تراكم النفايات',
-            'قسم النظافة',
-            'بانتظار الموافقة',
-            'عمان - الجبيهة',
-            '2026/12/25',
-            latitude: 32.0252,
-            longitude: 35.8753,
-          ),
-          CityReport(
-            'FMC-1003',
-            'عطل في إنارة الشارع',
-            'قسم الإنارة',
-            'تم الحل',
-            'عمان - الجبيهة',
-            '2026/12/24',
-            latitude: 32.0254,
-            longitude: 35.8755,
-          ),
-          CityReport(
-            'FMC-1004',
-            'تسرب مياه',
-            'قسم المياه',
-            'قيد التنفيذ',
-            'عمان - الجبيهة',
-            '2026/12/23',
-            latitude: 32.0256,
-            longitude: 35.8752,
-          ),
-          CityReport(
-            'FMC-1005',
-            'تلف الرصيف',
-            'قسم الطرق',
-            'بانتظار الموافقة',
-            'عمان - الجبيهة',
-            '2026/12/22',
-            latitude: 32.0258,
-            longitude: 35.8756,
-          ),
-
-          // عمان - بلاغ منفرد
-          CityReport(
-            'FMC-1006',
-            'عطل في إنارة الشارع',
-            'قسم الإنارة',
-            'تم الحل',
-            'عمان - عبدون',
-            '2026/12/26',
-            latitude: 31.9450,
-            longitude: 35.8930,
-          ),
-
-          // الزرقاء - تجمع 4 بلاغات
-          CityReport(
-            'FMC-1007',
-            'حفرة في الطريق',
-            'قسم الطرق',
-            'قيد التنفيذ',
-            'الزرقاء - وسط المدينة',
-            '2026/12/26',
-            latitude: 32.0728,
-            longitude: 36.0880,
-          ),
-          CityReport(
-            'FMC-1008',
-            'تراكم النفايات',
-            'قسم النظافة',
-            'بانتظار الموافقة',
-            'الزرقاء - وسط المدينة',
-            '2026/12/25',
-            latitude: 32.0730,
-            longitude: 36.0882,
-          ),
-          CityReport(
-            'FMC-1009',
-            'تسرب مياه',
-            'قسم المياه',
-            'تم الحل',
-            'الزرقاء - وسط المدينة',
-            '2026/12/24',
-            latitude: 32.0732,
-            longitude: 36.0884,
-          ),
-          CityReport(
-            'FMC-1010',
-            'تلف إشارة مرورية',
-            'قسم الطرق',
-            'قيد التنفيذ',
-            'الزرقاء - وسط المدينة',
-            '2026/12/23',
-            latitude: 32.0734,
-            longitude: 36.0881,
-          ),
-
-          // الزرقاء - بلاغ منفرد
-          CityReport(
-            'FMC-1011',
-            'تراكم النفايات',
-            'قسم النظافة',
-            'تم الحل',
-            'الزرقاء الجديدة',
-            '2026/12/26',
-            latitude: 32.0920,
-            longitude: 36.1000,
-          ),
-
-          // إربد - تجمع 4 بلاغات
-          CityReport(
-            'FMC-1012',
-            'حفرة في الطريق',
-            'قسم الطرق',
-            'بانتظار الموافقة',
-            'إربد - شارع الجامعة',
-            '2026/12/26',
-            latitude: 32.5390,
-            longitude: 35.8540,
-          ),
-          CityReport(
-            'FMC-1013',
-            'عطل في الإنارة',
-            'قسم الإنارة',
-            'قيد التنفيذ',
-            'إربد - شارع الجامعة',
-            '2026/12/25',
-            latitude: 32.5392,
-            longitude: 35.8542,
-          ),
-          CityReport(
-            'FMC-1014',
-            'تسرب مياه',
-            'قسم المياه',
-            'تم الحل',
-            'إربد - شارع الجامعة',
-            '2026/12/24',
-            latitude: 32.5394,
-            longitude: 35.8544,
-          ),
-          CityReport(
-            'FMC-1015',
-            'تلف حاوية نفايات',
-            'قسم النظافة',
-            'بانتظار الموافقة',
-            'إربد - شارع الجامعة',
-            '2026/12/23',
-            latitude: 32.5396,
-            longitude: 35.8541,
-          ),
-
-          // العقبة - تجمع 3 بلاغات
-          CityReport(
-            'FMC-1016',
-            'تراكم النفايات',
-            'قسم النظافة',
-            'قيد التنفيذ',
-            'العقبة - وسط المدينة',
-            '2026/12/26',
-            latitude: 29.5267,
-            longitude: 35.0078,
-          ),
-          CityReport(
-            'FMC-1017',
-            'عطل في الإنارة',
-            'قسم الإنارة',
-            'تم الحل',
-            'العقبة - وسط المدينة',
-            '2026/12/25',
-            latitude: 29.5269,
-            longitude: 35.0080,
-          ),
-          CityReport(
-            'FMC-1018',
-            'تلف الرصيف',
-            'قسم الطرق',
-            'بانتظار الموافقة',
-            'العقبة - وسط المدينة',
-            '2026/12/24',
-            latitude: 29.5271,
-            longitude: 35.0082,
-          ),
-
-          // السلط - بلاغ منفرد
-          CityReport(
-            'FMC-1019',
-            'تسرب مياه',
-            'قسم المياه',
-            'قيد التنفيذ',
-            'السلط',
-            '2026/12/26',
-            latitude: 32.0392,
-            longitude: 35.7272,
-          ),
-
-          // الكرك - بلاغ منفرد
-          CityReport(
-            'FMC-1020',
-            'حفرة في الطريق',
-            'قسم الطرق',
-            'تم الحل',
-            'الكرك',
-            '2026/12/26',
-            latitude: 31.1853,
-            longitude: 35.7048,
-          ),
-        ],
+        reports: _mapReports,
         departments: _departments,
+        available: !_mapLoading && _mapError == null,
         onReportTap: _openReportDetails,
-        available: true,
+        onStatusChanged: (status) {
+          _mapStatus = status;
+          _loadMapReports();
+        },
+        onOrganizationChanged: (id) {
+          _mapOrganizationId = id;
+          _loadMapReports();
+        },
       ),
+
       // الحساب الشخصي
       const ProfileScreen(),
     ];
@@ -529,7 +385,6 @@ class _AdminShellState extends State<AdminShell> {
         top: false,
         child: IndexedStack(index: _tab, children: pages),
       ),
-
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: _selectTab,
@@ -539,19 +394,16 @@ class _AdminShellState extends State<AdminShell> {
             selectedIcon: Icon(Icons.home),
             label: 'الرئيسية',
           ),
-
           NavigationDestination(
             icon: Icon(Icons.account_balance_outlined),
             selectedIcon: Icon(Icons.account_balance),
             label: 'الأقسام',
           ),
-
           NavigationDestination(
             icon: Icon(Icons.map_outlined),
             selectedIcon: Icon(Icons.map),
             label: 'الخريطة',
           ),
-
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),

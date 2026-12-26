@@ -8,7 +8,6 @@ import 'package:fix_my_city_ui/core/theme/app_radius.dart';
 import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 
 import 'package:fix_my_city_ui/features/admin/data/models/admin_models.dart';
-import 'package:fix_my_city_ui/features/admin/logic/controllers/admin_controller.dart';
 import 'package:fix_my_city_ui/features/admin/presentation/widgets/admin_map_canvas.dart';
 import 'package:fix_my_city_ui/features/admin/presentation/widgets/admin_widgets.dart';
 
@@ -17,13 +16,19 @@ class ReportsMapScreen extends StatefulWidget {
   final List<Department> departments;
   final ValueChanged<CityReport>? onReportTap;
   final bool available;
+  final bool departmentMode;
 
+  final ValueChanged<int?> onStatusChanged;
+  final ValueChanged<int?>? onOrganizationChanged;
   const ReportsMapScreen({
     super.key,
     required this.reports,
     required this.departments,
     required this.onReportTap,
     this.available = true,
+    this.departmentMode = false,
+    required this.onStatusChanged,
+    this.onOrganizationChanged,
   });
 
   @override
@@ -31,33 +36,44 @@ class ReportsMapScreen extends StatefulWidget {
 }
 
 class _ReportsMapScreenState extends State<ReportsMapScreen> {
-  String _department = 'كل الأقسام';
-  String _status = 'جميع الحالات';
+  int? _department;
+  int? _status;
 
   String? _selectedReportId;
 
   List<CityReport> _selectedCluster = [];
 
-  List<String> get _departmentNames {
-    final names = <String>{
-      ...widget.departments.map((d) => d.name),
-      ...widget.reports.map((r) => r.department),
-    }.toList()..sort();
+  // نرسل المعرف الرقمي إلى الخادم، ونستخدم الاسم للعرض فقط.
+  static const _statuses = <int, String>{
+    0: 'بانتظار الموافقة',
+    1: 'جديد',
+    3: 'قيد التنفيذ',
+    4: 'تم الحل',
+    5: 'مرفوض',
+  };
 
-    return ['كل الأقسام', ...names.where((name) => name != 'كل الأقسام')];
+  Map<int, String> get _departmentOptions {
+    final options = <int, String>{
+      for (final department in widget.departments)
+        department.id: department.name,
+    };
+
+    // الحفاظ على الاختيار إذا لم تكن المؤسسة ضمن الصفحة المحملة حاليًا.
+    final selected = _department;
+    if (selected != null) {
+      options.putIfAbsent(selected, () => 'القسم $selected');
+    }
+
+    return options;
   }
-
-  List<String> get _statuses => [
-    'جميع الحالات',
-    ...AdminMapCanvas.statusColors.keys,
-  ];
 
   @override
   void didUpdateWidget(covariant ReportsMapScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (!_departmentNames.contains(_department)) {
-      _department = 'كل الأقسام';
+    if (oldWidget.departmentMode != widget.departmentMode) {
+      _department = null;
+      _status = null;
       _selectedReportId = null;
       _selectedCluster = [];
     }
@@ -65,7 +81,22 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
     if (!widget.available) {
       _selectedReportId = null;
       _selectedCluster = [];
+      return;
     }
+
+    // عدم الاحتفاظ ببلاغ محدد لم يعد ضمن النتائج الجديدة.
+    final ids = widget.reports
+        .where((report) => report.hasLocation)
+        .map((report) => report.id)
+        .toSet();
+
+    if (!ids.contains(_selectedReportId)) {
+      _selectedReportId = null;
+    }
+
+    _selectedCluster = _selectedCluster
+        .where((report) => ids.contains(report.id))
+        .toList();
   }
 
   void _clearSelection() {
@@ -89,31 +120,34 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
     });
   }
 
-  void _changeDepartment(String value) {
+  void _changeDepartment(int? value) {
+    if (_department == value) return;
+
     setState(() {
       _department = value;
       _selectedReportId = null;
       _selectedCluster = [];
     });
+
+    widget.onOrganizationChanged?.call(value);
   }
 
-  void _changeStatus(String value) {
+  void _changeStatus(int? value) {
+    if (_status == value) return;
+
     setState(() {
       _status = value;
       _selectedReportId = null;
       _selectedCluster = [];
     });
+
+    widget.onStatusChanged(value);
   }
 
   @override
   Widget build(BuildContext context) {
-    final filtered = AdminController.filterReports(
-      widget.reports,
-      _department,
-      _status,
-    );
-
-    final locatedReports = filtered
+    // تأتي النتائج مفلترة من الـ Backend؛ نستبعد فقط البلاغات بلا إحداثيات.
+    final locatedReports = widget.reports
         .where((report) => report.hasLocation)
         .toList();
 
@@ -136,10 +170,14 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
 
     return Column(
       children: [
-        const PortalHeader(
-          subtitle: 'بوابة المسؤول العام',
-          icon: Icons.location_city,
-        ),
+        if (widget.departmentMode)
+          const PortalHeader(subtitle: 'بوابة مدير القسم')
+        else
+          const PortalHeader(
+            subtitle: 'بوابة المسؤول العام',
+            icon: Icons.location_city,
+          ),
+
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
@@ -148,9 +186,13 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
 
               children: [
-                const AdminPageHeader(
-                  'خريطة البلاغات العامة',
-                  'استعرض البلاغات حسب القسم والموقع',
+                AdminPageHeader(
+                  widget.departmentMode
+                      ? 'خريطة بلاغات القسم'
+                      : 'خريطة البلاغات العامة',
+                  widget.departmentMode
+                      ? 'استعرض بلاغات القسم حسب الحالة والموقع'
+                      : 'استعرض البلاغات حسب القسم والموقع',
                 ),
 
                 Padding(
@@ -160,20 +202,24 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
 
                   child: Row(
                     children: [
-                      Expanded(
-                        child: _MapFilter(
-                          value: _department,
-                          values: _departmentNames,
-                          onChanged: _changeDepartment,
+                      if (!widget.departmentMode) ...[
+                        Expanded(
+                          child: _MapFilter(
+                            value: _department,
+                            values: _departmentOptions,
+                            allLabel: 'كل الأقسام',
+                            onChanged: widget.onOrganizationChanged == null
+                                ? null
+                                : _changeDepartment,
+                          ),
                         ),
-                      ),
-
-                      const SizedBox(width: AppSpacing.sm),
-
+                        const SizedBox(width: AppSpacing.sm),
+                      ],
                       Expanded(
                         child: _MapFilter(
                           value: _status,
                           values: _statuses,
+                          allLabel: 'جميع الحالات',
                           onChanged: _changeStatus,
                         ),
                       ),
@@ -285,59 +331,59 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
 }
 
 class _MapFilter extends StatelessWidget {
-  final String value;
-  final List<String> values;
-  final ValueChanged<String> onChanged;
+  // -1 خاص بالواجهة فقط؛ يُحوّل إلى null قبل إرسال الفلتر إلى الخادم.
+  static const int _all = -1;
+
+  final int? value;
+  final Map<int, String> values;
+  final String allLabel;
+  final ValueChanged<int?>? onChanged;
 
   const _MapFilter({
     required this.value,
     required this.values,
+    required this.allLabel,
     required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      key: ValueKey(value),
-
-      initialValue: value,
+    return DropdownButtonFormField<int>(
+      key: ValueKey(value ?? _all),
+      initialValue: value ?? _all,
       isExpanded: true,
-
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.white,
-
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.between,
           vertical: AppSpacing.sm,
         ),
-
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.radius14),
-
           borderSide: const BorderSide(color: AppColors.border),
         ),
-
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.radius14),
-
           borderSide: const BorderSide(color: AppColors.border),
         ),
       ),
-
-      items: values.map((item) {
-        return DropdownMenuItem<String>(
-          value: item,
-
-          child: Text(item, overflow: TextOverflow.ellipsis),
-        );
-      }).toList(),
-
-      onChanged: (value) {
-        if (value != null) {
-          onChanged(value);
-        }
-      },
+      items: [
+        DropdownMenuItem<int>(
+          value: _all,
+          child: Text(allLabel, overflow: TextOverflow.ellipsis),
+        ),
+        for (final entry in values.entries)
+          DropdownMenuItem<int>(
+            value: entry.key,
+            child: Text(entry.value, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: onChanged == null
+          ? null
+          : (selected) {
+              onChanged?.call(selected == _all ? null : selected);
+            },
     );
   }
 }
