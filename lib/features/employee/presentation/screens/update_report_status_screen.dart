@@ -36,10 +36,12 @@ class UpdateReportStatusScreen extends StatefulWidget {
 }
 
 class _UpdateReportStatusScreenState extends State<UpdateReportStatusScreen> {
-  List<String> get _statuses => switch (widget.report.status) {
-    'بانتظار الموافقة' => const ['جديد', 'مرفوض'],
+  List<String> get _statuses => switch (
+    Getters.reportStatusLabel(widget.report.status)
+  ) {
+    'قيد المراجعة' => const ['جديد', 'مرفوض'],
     'جديد' => const ['قيد العمل', 'تم الحل', 'مرفوض'],
-    'قيد العمل' => const ['تم الحل', 'مرفوض'],
+    'قيد التنفيذ' => const ['تم الحل', 'مرفوض'],
     _ => const [],
   };
 
