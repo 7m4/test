@@ -48,7 +48,7 @@ class RegisterFields extends StatelessWidget {
         TextFormField(
           controller: lastName,
           decoration: const InputDecoration(labelText: 'اسم العائلة'),
-          validator: requiredField,
+          validator: Validators.requiredField,
         ),
         const SizedBox(height: AppSpacing.between),
         TextFormField(
