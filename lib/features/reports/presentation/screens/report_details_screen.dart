@@ -47,9 +47,10 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
       await action();
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(error.toString())));
+      }
     } finally {
       if (mounted) setState(() => _reviewing = false);
     }
