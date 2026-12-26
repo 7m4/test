@@ -6,6 +6,7 @@ on:
       - main
       - 'refactor/**'
       - 'ui-only-cleanup'
+      - 'fix_imports'
   pull_request:
     branches: [main]
   workflow_dispatch:
