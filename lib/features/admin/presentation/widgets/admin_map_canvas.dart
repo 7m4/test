@@ -150,7 +150,7 @@ class _AdminMapCanvasState extends State<AdminMapCanvas> {
                     urlTemplate:
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
 
-                    userAgentPackageName: 'fix_my_city_ui',
+                    userAgentPackageName: 'fix_my_city_application',
 
                     maxNativeZoom: 19,
                   ),

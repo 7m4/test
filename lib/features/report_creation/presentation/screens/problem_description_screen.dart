@@ -15,15 +15,9 @@ class ProblemDescriptionScreen extends StatefulWidget {
   final ReportDraft draft;
   final VoidCallback onNext;
   final VoidCallback onBack;
-  const ProblemDescriptionScreen({
-    super.key,
-    required this.draft,
-    required this.onNext,
-    required this.onBack,
-  });
+  const ProblemDescriptionScreen({super.key, required this.draft, required this.onNext, required this.onBack});
   @override
-  State<ProblemDescriptionScreen> createState() =>
-      _ProblemDescriptionScreenState();
+  State<ProblemDescriptionScreen> createState() => _ProblemDescriptionScreenState();
 }
 
 class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
@@ -41,7 +35,6 @@ class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
     _description.dispose();
     super.dispose();
   }
-
   static const int _maxDescriptionLength = 500; // نحافظ على الحد الحالي للحقول.
 
   @override
@@ -52,22 +45,12 @@ class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
       step: 5,
       showProgress: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.page,
-          AppSpacing.lg,
-          AppSpacing.xl,
-        ),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.page, AppSpacing.lg, AppSpacing.xl),
         children: [
-          const Text(
-            'أخبرنا المزيد عن المشكلة',
-            style: AppTextStyles.reportHeading,
-          ),
+          const Text('أخبرنا المزيد عن المشكلة', style: AppTextStyles.reportHeading),
           const SizedBox(height: AppSpacing.between),
-          const Text(
-            'أضف وصفاً واضحاً يساعد الجهات المختصة على فهم البلاغ والتعامل معه.',
-            style: AppTextStyles.reportBody,
-          ),
+          const Text('أضف وصفاً واضحاً يساعد الجهات المختصة على فهم البلاغ والتعامل معه.',
+            style: AppTextStyles.reportBody),
           const SizedBox(height: AppSpacing.xl),
           const Text('وصف المشكلة (اختياري)', style: AppTextStyles.reportValue),
           const SizedBox(height: AppSpacing.between),
@@ -82,12 +65,7 @@ class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
                     maxLines: null,
                     expands: true,
                     maxLength: _maxDescriptionLength,
-                    buildCounter: (
-                      _, {
-                      required currentLength,
-                      required isFocused,
-                      maxLength,
-                    }) => null,
+                    buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                     textAlignVertical: TextAlignVertical.top,
                     // نحفظ النص عند كل تغيير.
                     onChanged: (value) {
@@ -105,10 +83,8 @@ class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
                 ),
                 const Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    'يرجى ذكر تفاصيل المشكلة ومكان ظهورها إن أمكن.',
-                    style: AppTextStyles.reportLabel,
-                  ),
+                  child: Text('يرجى ذكر تفاصيل المشكلة ومكان ظهورها إن أمكن.',
+                    style: AppTextStyles.reportLabel),
                 ),
               ],
             ),
@@ -116,10 +92,8 @@ class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
           const SizedBox(height: AppSpacing.sm),
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: Text(
-              '${_description.text.length} / $_maxDescriptionLength حرف',
-              style: AppTextStyles.reportLabel,
-            ),
+            child: Text('${_description.text.length} / $_maxDescriptionLength حرف',
+              style: AppTextStyles.reportLabel),
           ),
           const SizedBox(height: AppSpacing.xl),
           const AppCard(
@@ -127,37 +101,19 @@ class _ProblemDescriptionScreenState extends State<ProblemDescriptionScreen> {
             backgroundColor: AppColors.reportInfo,
             child: Row(
               children: [
-                Icon(
-                  Icons.info_outline,
-                  color: AppColors.primary,
-                  size: AppSizes.size18,
-                ),
+                Icon(Icons.info_outline, color: AppColors.primary, size: AppSizes.size18),
                 SizedBox(width: AppSpacing.between),
-                Expanded(
-                  child: Text(
-                    'الحد الأقصى للوصف $_maxDescriptionLength حرف. احرص على كتابة المعلومات الأهم باختصار.',
-                    style: TextStyle(
-                      color: AppColors.navy,
-                      fontSize: AppFontSizes.hint,
-                    ),
-                  ),
-                ),
+                Expanded(child: Text('الحد الأقصى للوصف $_maxDescriptionLength حرف. احرص على كتابة المعلومات الأهم باختصار.',
+                  style: TextStyle(color: AppColors.navy, fontSize: AppFontSizes.hint))),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.gap28),
-          AppButton(
-            label: 'متابعة',
-            height: AppSizes.buttonHeight,
-            textStyle: AppTextStyles.reportButton,
-            onPressed: widget.onNext,
-          ),
+          AppButton(label: 'متابعة', height: AppSizes.buttonHeight,
+            textStyle: AppTextStyles.reportButton, onPressed: widget.onNext),
           const SizedBox(height: AppSpacing.md),
-          const Text(
-            'يمكنك مراجعة تفاصيل البلاغ قبل إرساله.',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.reportLabel,
-          ),
+          const Text('يمكنك مراجعة تفاصيل البلاغ قبل إرساله.',
+            textAlign: TextAlign.center, style: AppTextStyles.reportLabel),
         ],
       ),
     );

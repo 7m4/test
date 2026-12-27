@@ -6,7 +6,7 @@ import 'package:fix_my_city_ui/core/theme/app_radius.dart';
 import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
 import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_ui/core/widgets/status_chip.dart';
-import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/features/employee/data/sample_report.dart';
 
 class ManagerReportCard extends StatelessWidget {
   const ManagerReportCard({super.key, required this.report, this.onTap});
@@ -45,19 +45,13 @@ class ManagerReportCard extends StatelessWidget {
                   Text(
                     (report.trackingNumber ?? report.id),
                     textDirection: TextDirection.ltr,
-                    style: const TextStyle(
-                      color: AppColors.hint,
-                      fontSize: AppFontSizes.caption,
-                    ),
+                    style: const TextStyle(color: AppColors.hint, fontSize: AppFontSizes.caption),
                   ),
                   const SizedBox(height: AppSpacing.gap5),
                   Text(
                     '${report.location} · ${report.date}',
                     textAlign: TextAlign.right,
-                    style: const TextStyle(
-                      color: AppColors.text,
-                      fontSize: AppFontSizes.micro,
-                    ),
+                    style: const TextStyle(color: AppColors.text, fontSize: AppFontSizes.micro),
                   ),
                 ],
               ),

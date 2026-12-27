@@ -46,9 +46,7 @@ class ReportStepScaffold extends StatelessWidget {
               Material(
                 color: whiteHeader ? AppColors.surface : AppColors.background,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                   child: SizedBox(
                     height: AppSizes.reportHeaderHeight,
                     child: Row(
@@ -73,10 +71,7 @@ class ReportStepScaffold extends StatelessWidget {
               if (step != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.xs,
-                    AppSpacing.lg,
-                    AppSpacing.sm,
+                    AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.sm,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

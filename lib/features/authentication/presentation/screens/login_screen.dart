@@ -46,19 +46,18 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate() || _controller.isLoading) return;
     try {
       await _controller.login(
-        _identityController.text,
-        _passwordController.text,
+        _identityController.text, _passwordController.text,
       );
       if (!mounted) return;
-      Navigator.pushAndRemoveUntil(
-        context,
+      Navigator.pushAndRemoveUntil(context,
         MaterialPageRoute(builder: (_) => const PortalScreen()),
         (_) => false,
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.toString())));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
       }
     }
   }
@@ -68,29 +67,23 @@ class _LoginScreenState extends State<LoginScreen> {
     textDirection: TextDirection.rtl,
     child: Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            children: [
-              const SizedBox(height: AppSizes.size72),
-              const LoginHeader(),
-              const SizedBox(height: AppSpacing.lg),
-              LoginForm(
-                formKey: _formKey,
-                identityController: _identityController,
-                passwordController: _passwordController,
-                isLoading: _controller.isLoading,
-                onLogin: _login,
-                onRegister: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                ),
-              ),
-            ],
+      body: SafeArea(child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(children: [
+          const SizedBox(height: AppSizes.size72),
+          const LoginHeader(),
+          const SizedBox(height: AppSpacing.lg),
+          LoginForm(
+            formKey: _formKey,
+            identityController: _identityController,
+            passwordController: _passwordController,
+            isLoading: _controller.isLoading,
+            onLogin: _login,
+            onRegister: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const RegisterScreen())),
           ),
-        ),
-      ),
+        ]),
+      )),
     ),
   );
 }

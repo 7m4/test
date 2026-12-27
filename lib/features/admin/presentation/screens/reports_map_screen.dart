@@ -17,6 +17,9 @@ class ReportsMapScreen extends StatefulWidget {
   final ValueChanged<CityReport>? onReportTap;
   final bool available;
   final bool departmentMode;
+  final bool loading;
+  final String? error;
+  final VoidCallback? onRetry;
 
   final ValueChanged<int?> onStatusChanged;
   final ValueChanged<int?>? onOrganizationChanged;
@@ -27,6 +30,9 @@ class ReportsMapScreen extends StatefulWidget {
     required this.onReportTap,
     this.available = true,
     this.departmentMode = false,
+    this.loading = false,
+    this.error,
+    this.onRetry,
     required this.onStatusChanged,
     this.onOrganizationChanged,
   });
@@ -251,7 +257,11 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
                   padding: const EdgeInsets.all(AppSpacing.gap14),
 
                   child: Text(
-                    widget.available
+                    widget.loading
+                        ? 'جارٍ تحميل مواقع البلاغات...'
+                        : widget.error != null
+                        ? widget.error!
+                        : widget.available
                         ? 'عرض ${locatedReports.length} موقعاً'
                         : 'بيانات البلاغات غير متاحة حالياً',
 
@@ -259,7 +269,26 @@ class _ReportsMapScreenState extends State<ReportsMapScreen> {
                   ),
                 ),
 
-                if (widget.available)
+                if (widget.loading)
+                  const Padding(
+                    padding: EdgeInsets.all(AppSpacing.md),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (widget.error != null)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      children: [
+                        Text(widget.error!, textAlign: TextAlign.center),
+                        if (widget.onRetry != null)
+                          TextButton(
+                            onPressed: widget.onRetry,
+                            child: const Text('إعادة المحاولة'),
+                          ),
+                      ],
+                    ),
+                  )
+                else if (widget.available)
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,

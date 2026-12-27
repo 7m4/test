@@ -1,5 +1,4 @@
 // عرض تفاصيل البلاغ وبياناته وصورته وإتاحة الانتقال إلى السجل أو الإجراءات بحسب البوابة.
-import 'package:fix_my_city_ui/features/reports/presentation/screens/report_history_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';
@@ -9,7 +8,7 @@ import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_ui/core/widgets/app_button.dart';
 import 'package:fix_my_city_ui/core/widgets/portal_header.dart';
 import 'package:fix_my_city_ui/core/widgets/status_chip.dart';
-import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/features/employee/data/sample_report.dart';
 import 'package:fix_my_city_ui/features/employee/presentation/widgets/employee_report_sections.dart';
 import 'package:fix_my_city_ui/features/reports/presentation/widgets/report_details_map.dart';
 import 'package:fix_my_city_ui/features/reports/presentation/widgets/report_details_photo.dart';
@@ -33,19 +32,6 @@ class ReportDetailsScreen extends StatelessWidget {
   final VoidCallback? onTransferReport;
   final VoidCallback? onReviewDuplicates;
   final int? potentialCount;
-  void _openReportHistory(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ReportHistoryScreen(
-          report: {
-            ...reportData,
-            'id': reportData['id'] ?? report.id,
-            'trackingNumber': report.trackingNumber ?? report.id,
-          },
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,46 +66,32 @@ class ReportDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.gap18),
               reportSectionCard(
-                child: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'رقم البلاغ',
-                            style: TextStyle(color: AppColors.hint),
-                          ),
-                          Text(
-                            report.trackingNumber ?? report.id,
-                            textDirection: TextDirection.ltr,
-                            style: const TextStyle(
-                              color: AppColors.navy,
-                              fontWeight: FontWeight.bold,
-                              fontSize: AppFontSizes.bodyLarge,
-                            ),
-                          ),
-                        ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text(
+                      'رقم البلاغ',
+                      style: TextStyle(color: AppColors.hint),
+                    ),
+                    const SizedBox(height: AppSpacing.gap5),
+                    Text(
+                      report.trackingNumber ?? report.id,
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        color: AppColors.navy,
+                        fontWeight: FontWeight.bold,
+                        fontSize: AppFontSizes.bodyLarge,
                       ),
-
-                      const SizedBox(height: AppSpacing.between),
-
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: _statusChip(report.status),
-                      ),
-
-                      const SizedBox(height: AppSpacing.between),
-
-                      Text(
-                        'تاريخ البلاغ: ${report.date}',
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(color: AppColors.text),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: AppSpacing.between),
+                    _statusChip(report.status),
+                    const SizedBox(height: AppSpacing.between),
+                    Text(
+                      'تاريخ البلاغ: ${report.date}',
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(color: AppColors.text),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.gap14),
@@ -159,30 +131,41 @@ class ReportDetailsScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.gap14),
               reportSectionCard(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     reportDetailRow('القسم المسؤول', report.department),
-
                     const SizedBox(height: AppSpacing.gap10),
-
                     reportDetailRow(
                       'آخر تحديث',
                       report.lastUpdated.isEmpty
                           ? report.date
                           : report.lastUpdated,
                     ),
+                    if (report.actionHistory.isNotEmpty) ...[
+                      const Divider(height: AppSizes.size24),
+                      reportSectionTitle('سجل الإجراءات'),
+                      const SizedBox(height: AppSpacing.sm),
+                      ...report.actionHistory.map(
+                        (entry) => Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AppSpacing.gap7,
+                          ),
+                          child: Text(
+                            entry,
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(
+                              color: AppColors.text,
+                              fontSize: AppFontSizes.caption,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-
-              _actionButton(
-                context,
-                'عرض سجل حالات البلاغ',
-                onPressed: () => _openReportHistory(context),
-              ),
-              const SizedBox(height: AppSpacing.gap10),
-
               _actionButton(
                 context,
                 'تعديل حالة البلاغ',

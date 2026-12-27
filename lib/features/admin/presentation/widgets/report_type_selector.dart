@@ -5,26 +5,17 @@ import 'package:fix_my_city_ui/features/admin/data/models/admin_models.dart';
 import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
 
 class ReportTypeSelector extends StatelessWidget {
-  const ReportTypeSelector({
-    super.key,
-    required this.types,
-    required this.selectedTypes,
-    required this.onChanged,
-  });
+  const ReportTypeSelector({super.key, required this.types, required this.selectedTypes, required this.onChanged});
   final List<ReportType> types;
   final List<String> selectedTypes;
   final void Function(String name, bool selected) onChanged;
   @override
   Widget build(BuildContext context) => Wrap(
     spacing: AppSpacing.gap6,
-    children: types
-        .map(
-          (type) => FilterChip(
-            label: Text(type.name),
-            selected: selectedTypes.contains(type.name),
-            onSelected: (selected) => onChanged(type.name, selected),
-          ),
-        )
-        .toList(),
+    children: types.map((type) => FilterChip(
+      label: Text(type.name),
+      selected: selectedTypes.contains(type.name),
+      onSelected: (selected) => onChanged(type.name, selected),
+    )).toList(),
   );
 }

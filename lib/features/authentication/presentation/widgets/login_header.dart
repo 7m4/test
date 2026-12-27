@@ -12,40 +12,24 @@ class LoginHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Center(
-          child: Container(
-            width: AppSizes.size100,
-            height: AppSizes.size100,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
-            child: const Icon(
-              Icons.location_city,
-              color: AppColors.white,
-              size: AppSizes.size64,
-            ),
-          ),
+    return Column(children: [
+      Center(child: Container(
+        width: AppSizes.size100, height: AppSizes.size100,
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
-        const SizedBox(height: AppSpacing.between),
-        const Text(
-          'FixMyCity',
-          style: TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
-            fontSize: AppFontSizes.heading25,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        Text('مرحباً بعودتك', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: AppSpacing.sm),
-        const Text(
-          'أدخل بيانات الدخول للوصول إلى حسابك.',
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
+        child: const Icon(Icons.location_city, color: AppColors.white, size: AppSizes.size64),
+      )),
+      const SizedBox(height: AppSpacing.between),
+      const Text('FixMyCity', style: TextStyle(
+        color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: AppFontSizes.heading25,
+      )),
+      const SizedBox(height: AppSpacing.xl),
+      Text('مرحباً بعودتك', style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: AppSpacing.sm),
+      const Text('أدخل بيانات الدخول للوصول إلى حسابك.',
+        textAlign: TextAlign.center),
+    ]);
   }
 }

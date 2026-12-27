@@ -1,6 +1,7 @@
 // الصفحة الرئيسية للمواطن؛ تعرض ملخص أحدث البلاغات وتفتح قائمة البلاغات.
 import 'package:fix_my_city_ui/core/widgets/app_card.dart';
 import 'package:fix_my_city_ui/core/widgets/section_title.dart';
+import 'package:fix_my_city_ui/features/employee/presentation/widgets/dashboard_summary_card.dart';
 import 'package:fix_my_city_ui/features/home/presentation/widgets/report_list_item_row.dart';
 import 'package:fix_my_city_ui/features/reports/data/models/report_statistics.dart';
 import 'package:fix_my_city_ui/features/reports/presentation/screens/report_details_screen.dart';
@@ -108,58 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             }
             ReportStatistics statisticsData = snapshot.data!;
-            return AppCard(
-              backgroundColor: AppColors.primary,
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "إجمالي البلاغات",
-                        style: AppTextStyles.primaryButton,
-                      ),
-                      Text(
-                        "${statisticsData.totalReports}",
-                        style: AppTextStyles.primaryButton,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: AppSpacing.gap25),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: AppCard(
-                          backgroundColor: AppColors.legacyHeaderAccent,
-
-                          child: Text(
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontWeight: FontWeight(700),
-                            ),
-                            "${statisticsData.completedReports + statisticsData.rejectedReports} مُنجز",
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: AppSpacing.gap15),
-                      Expanded(
-                        child: AppCard(
-                          backgroundColor: AppColors.legacyHeaderAccent,
-                          child: Text(
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontWeight: FontWeight(700),
-                            ),
-                            "${statisticsData.totalReports - statisticsData.completedReports - statisticsData.rejectedReports} قيد المعالجة",
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
+            return DashboardSummaryCard(statistics: statisticsData);
           },
         ),
         const SizedBox(height: AppSpacing.gap22),
@@ -190,17 +140,24 @@ class _HomeScreenState extends State<HomeScreen> {
             return Column(
               children: reports.map((r) {
                 return Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.gap7),
-                  child: ReportListItemRow(
-                    issueType: "${r.issueTypeId}", // أو r.title حسب اسم الحقل في UserReportListItem
-                    trackingNumber: r.trackingNumber,
-                    dateTime: r.createdAt.toString(),
-                    status: r.status,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            ReportDetailsScreen(report: {'id': r.id}),
+                  padding: const EdgeInsets.only(top: AppSpacing.gap22),
+                  child: FutureBuilder<String>(
+                    future: const ReportRepository().getIssueTypeName(
+                      r.id,
+                      r.issueTypeId,
+                    ),
+                    builder: (context, labelSnapshot) => ReportListItemRow(
+                      issueType:
+                          labelSnapshot.data ?? 'نوع المشكلة ${r.issueTypeId}',
+                      trackingNumber: r.trackingNumber,
+                      dateTime: r.formattedDate,
+                      status: r.status,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ReportDetailsScreen(report: {'id': r.id}),
+                        ),
                       ),
                     ),
                   ),

@@ -1,12 +1,12 @@
 // عنصر عرض قابل لإعادة الاستخدام ضمن مسؤول المؤسسة؛ يستقبل مدخلاته عبر Constructor.
-import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';
 import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
+import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_ui/core/widgets/app_card.dart';
 import 'package:fix_my_city_ui/core/widgets/status_chip.dart';
-import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/features/employee/data/sample_report.dart';
 import 'package:fix_my_city_ui/core/theme/app_radius.dart';
 
 class StatusReportCard extends StatelessWidget {
@@ -32,10 +32,7 @@ class StatusReportCard extends StatelessWidget {
           Text(
             report.trackingNumber ?? report.id,
             textDirection: TextDirection.ltr,
-            style: const TextStyle(
-              color: AppColors.hint,
-              fontSize: AppFontSizes.caption,
-            ),
+            style: const TextStyle(color: AppColors.hint, fontSize: AppFontSizes.caption),
           ),
           const SizedBox(height: AppSpacing.between),
           Row(
@@ -43,10 +40,7 @@ class StatusReportCard extends StatelessWidget {
             children: [
               const Text(
                 'الحالة الحالية: ',
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: AppFontSizes.caption,
-                ),
+                style: TextStyle(color: AppColors.text, fontSize: AppFontSizes.caption),
               ),
               StatusChip(status: report.status),
             ],
@@ -55,4 +49,5 @@ class StatusReportCard extends StatelessWidget {
       ),
     );
   }
+
 }

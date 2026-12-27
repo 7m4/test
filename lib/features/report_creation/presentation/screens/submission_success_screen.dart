@@ -18,8 +18,9 @@ class SubmissionSuccessScreen extends StatelessWidget {
   Future<void> _copyNumber(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: reportNumber));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('تم نسخ رقم التتبع')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تم نسخ رقم التتبع')),
+    );
   }
 
   @override
@@ -34,83 +35,49 @@ class SubmissionSuccessScreen extends StatelessWidget {
             children: [
               ColoredBox(
                 color: AppColors.primary,
-                child: SizedBox(
-                  width: double.infinity,
-                  height: MediaQuery.paddingOf(context).top,
-                ),
+                child: SizedBox(width: double.infinity,
+                  height: MediaQuery.paddingOf(context).top),
               ),
               Expanded(
                 child: SafeArea(
                   top: false,
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                      AppSpacing.xl,
-                    ),
+                      AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xl),
                     children: [
-                      const Text(
-                        'تأكيد إرسال البلاغ',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.reportHeading,
-                      ),
+                      const Text('تأكيد إرسال البلاغ', textAlign: TextAlign.center,
+                        style: AppTextStyles.reportHeading),
                       const SizedBox(height: AppSpacing.lg),
-                      Center(
-                        child: SvgPicture.asset(
-                          'assets/figma/report_creation/success.svg',
-                          width: AppSizes.reportSuccessIcon,
-                          height: AppSizes.reportSuccessIcon,
-                        ),
-                      ),
+                      Center(child: SvgPicture.asset(
+                        'assets/figma/report_creation/success.svg',
+                        width: AppSizes.reportSuccessIcon, height: AppSizes.reportSuccessIcon,
+                      )),
                       const SizedBox(height: AppSpacing.lg),
-                      const Text(
-                        'تم إرسال بلاغك بنجاح!',
+                      const Text('تم إرسال بلاغك بنجاح!',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: AppFontSizes.titleLarge,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.navy,
-                        ),
-                      ),
+                        style: TextStyle(fontSize: AppFontSizes.titleLarge,
+                          fontWeight: FontWeight.bold, color: AppColors.navy)),
                       const SizedBox(height: AppSpacing.between),
-                      const Text(
-                        'شكراً لمساهمتك، تم استلام البلاغ وسيتم تحويله إلى الجهة المختصة لمراجعته.',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.reportBody,
-                      ),
+                      const Text('شكراً لمساهمتك، تم استلام البلاغ وسيتم تحويله إلى الجهة المختصة لمراجعته.',
+                        textAlign: TextAlign.center, style: AppTextStyles.reportBody),
                       const SizedBox(height: AppSpacing.gap28),
                       AppCard(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
-                            minHeight:
-                                AppSizes.reportTrackingHeight -
-                                2 * AppSpacing.md,
-                          ),
+                            minHeight: AppSizes.reportTrackingHeight - 2 * AppSpacing.md),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Text(
-                                'رقم تتبع البلاغ',
-                                style: AppTextStyles.reportLabel,
-                              ),
+                              const Text('رقم تتبع البلاغ', style: AppTextStyles.reportLabel),
                               const SizedBox(height: AppSpacing.between),
-                              SelectableText(
-                                reportNumber,
-                                textDirection: TextDirection.ltr,
+                              SelectableText(reportNumber, textDirection: TextDirection.ltr,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: AppFontSizes.heading23,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                                  color: AppColors.primary, fontSize: AppFontSizes.heading23,
+                                  fontWeight: FontWeight.bold)),
                               const SizedBox(height: AppSpacing.sm),
-                              const Text(
-                                'احتفظ بهذا الرقم لمتابعة حالة البلاغ.',
-                                style: AppTextStyles.reportLabel,
-                                textAlign: TextAlign.center,
-                              ),
+                              const Text('احتفظ بهذا الرقم لمتابعة حالة البلاغ.',
+                                style: AppTextStyles.reportLabel, textAlign: TextAlign.center),
                             ],
                           ),
                         ),
@@ -120,16 +87,11 @@ class SubmissionSuccessScreen extends StatelessWidget {
                         child: SizedBox(
                           width: AppSizes.reportCopyWidth,
                           child: AppButton(
-                            label: 'نسخ رقم التتبع',
-                            outlined: true,
-                            icon: Icons.copy,
-                            height: AppSizes.size42,
-                            radius: AppRadius.radius10,
-                            backgroundColor: AppColors.surface,
-                            textStyle: const TextStyle(
-                              fontSize: AppFontSizes.hint,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            label: 'نسخ رقم التتبع', outlined: true,
+                            icon: Icons.copy, height: AppSizes.size42,
+                            radius: AppRadius.radius10, backgroundColor: AppColors.surface,
+                            textStyle: const TextStyle(fontSize: AppFontSizes.hint,
+                              fontWeight: FontWeight.w600),
                             onPressed: () => _copyNumber(context),
                           ),
                         ),
@@ -138,19 +100,13 @@ class SubmissionSuccessScreen extends StatelessWidget {
                       const AppCard(
                         radius: AppRadius.radius10,
                         backgroundColor: AppColors.reportInfo,
-                        child: Text(
-                          'يمكنك متابعة حالة البلاغ وتحديثاته من صفحة «بلاغاتي».',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.reportBody,
-                        ),
+                        child: Text('يمكنك متابعة حالة البلاغ وتحديثاته من صفحة «بلاغاتي».',
+                          textAlign: TextAlign.center, style: AppTextStyles.reportBody),
                       ),
                       const SizedBox(height: AppSpacing.page),
-                      AppButton(
-                        label: 'العودة للصفحة الرئيسية',
-                        height: AppSizes.buttonHeight,
-                        textStyle: AppTextStyles.reportButton,
-                        onPressed: () => Navigator.pop(context),
-                      ),
+                      AppButton(label: 'العودة للصفحة الرئيسية',
+                        height: AppSizes.buttonHeight, textStyle: AppTextStyles.reportButton,
+                        onPressed: () => Navigator.pop(context)),
                     ],
                   ),
                 ),

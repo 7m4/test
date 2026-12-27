@@ -1,7 +1,7 @@
 // عرض بلاغات المؤسسة مع الفلاتر والترقيم واختيار البلاغ.
 import 'package:material_ui/material_ui.dart';
-import 'package:fix_my_city_ui/core/utilities/getters.dart';
 
+import 'package:fix_my_city_ui/repositories/reports_repository.dart' as shared;
 import 'package:fix_my_city_ui/repositories/organization_reports_repository.dart';
 import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
@@ -43,10 +43,7 @@ class _OrganizationReportsScreenState extends State<OrganizationReportsScreen> {
               const Expanded(
                 child: Text(
                   'بلاغات المؤسسة',
-                  style: TextStyle(
-                    fontSize: AppFontSizes.titleLarge,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: AppFontSizes.titleLarge, fontWeight: FontWeight.bold),
                 ),
               ),
               IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
@@ -59,7 +56,7 @@ class _OrganizationReportsScreenState extends State<OrganizationReportsScreen> {
             for (final status in <int?>[null, 0, 1, 3, 4, 5])
               ChoiceChip(
                 label: Text(
-                  status == null ? 'الكل' : Getters.reportStatusLabel(status),
+                  status == null ? 'الكل' : shared.reportStatusLabel(status),
                 ),
                 selected: _status == status,
                 onSelected: (_) {
@@ -99,7 +96,7 @@ class _OrganizationReportsScreenState extends State<OrganizationReportsScreen> {
                                 child: ListTile(
                                   title: Text('${report['trackingNumber']}'),
                                   subtitle: Text(
-                                    '${Getters.reportStatusLabel(report['status'])}\n${report['createdAt'] ?? ''}',
+                                    '${shared.reportStatusLabel(report['status'])}\n${report['createdAt'] ?? ''}',
                                   ),
                                   trailing: const Icon(Icons.chevron_right),
                                   onTap: () async {

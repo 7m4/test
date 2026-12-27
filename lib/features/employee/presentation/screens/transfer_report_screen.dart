@@ -8,7 +8,7 @@ import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
 import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_ui/core/widgets/app_button.dart';
 import 'package:fix_my_city_ui/core/widgets/portal_header.dart';
-import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/features/employee/data/sample_report.dart';
 import 'package:fix_my_city_ui/features/employee/logic/controllers/report_action_rules.dart';
 import 'package:fix_my_city_ui/features/employee/presentation/widgets/report_action_fields.dart';
 import 'package:fix_my_city_ui/features/employee/presentation/widgets/transfer_report_card.dart';
@@ -90,12 +90,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
       children: [
         _buildHeader(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.gap22,
-            AppSpacing.md,
-            AppSpacing.lg,
-          ),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.gap22, AppSpacing.md, AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -108,10 +103,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
               const Text(
                 'وجّه البلاغ إلى القسم الأنسب لمعالجته',
                 textAlign: TextAlign.right,
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: AppFontSizes.hint,
-                ),
+                style: TextStyle(color: AppColors.text, fontSize: AppFontSizes.hint),
               ),
               const SizedBox(height: AppSpacing.page),
               TransferReportCard(report: widget.report),
@@ -188,10 +180,7 @@ class _TransferReportScreenState extends State<TransferReportScreen> {
                   child: Text(
                     'يرجى إدخال سبب التحويل قبل المتابعة.',
                     textAlign: TextAlign.right,
-                    style: TextStyle(
-                      color: AppColors.error,
-                      fontSize: AppFontSizes.caption,
-                    ),
+                    style: TextStyle(color: AppColors.error, fontSize: AppFontSizes.caption),
                   ),
                 ),
               const SizedBox(height: AppSpacing.page),

@@ -1,6 +1,7 @@
-// شاشة شرح التطبيق.
+// شاشة شرح التطبيق، وتحفظ إكمال الشرح أو تخطيه.
 import 'package:material_ui/material_ui.dart';
 
+import 'package:fix_my_city_ui/core/services/secure_token_storage.dart';
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';
 import 'package:fix_my_city_ui/core/theme/app_radius.dart';
 import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
@@ -21,31 +22,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
 
   final List<(String, String, IconData)> _pages = const [
-    (
-      'التعرّف على التطبيق',
-      'أرسل بلاغاً عن مشاكل الحي مثل الحفر وتراكم النفايات وانقطاع الإنارة وتلف الأرصفة.',
-      Icons.location_city_outlined,
-    ),
-    (
-      'الموقع والقسم',
-      'حدّد مكان المشكلة بدقة على الخريطة ثم اختر القسم الإداري المسؤول.',
-      Icons.map_outlined,
-    ),
-    (
-      'نوع المشكلة وتفاصيلها',
-      'اختر فئة المشكلة وأرفق صورة واضحة واكتب وصفاً مختصراً.',
-      Icons.photo_camera_outlined,
-    ),
-    (
-      'مراجعة البلاغ وإرساله',
-      'راجع تفاصيل البلاغ قبل الإرسال واحتفظ برقم التتبع بعد نجاح العملية.',
-      Icons.fact_check_outlined,
-    ),
-    (
-      'المتابعة والإشعارات',
-      'تابع حالة البلاغ وسجل التحديثات، وستظهر لك إشعارات تجريبية عند حدوث تغيير.',
-      Icons.notifications_active_outlined,
-    ),
+    ('التعرّف على التطبيق', 'أرسل بلاغاً عن مشاكل الحي مثل الحفر وتراكم النفايات وانقطاع الإنارة وتلف الأرصفة.', Icons.location_city_outlined),
+    ('الموقع والقسم', 'حدّد مكان المشكلة بدقة على الخريطة ثم اختر القسم الإداري المسؤول.', Icons.map_outlined),
+    ('نوع المشكلة وتفاصيلها', 'اختر فئة المشكلة وأرفق صورة واضحة واكتب وصفاً مختصراً.', Icons.photo_camera_outlined),
+    ('مراجعة البلاغ وإرساله', 'راجع تفاصيل البلاغ قبل الإرسال واحتفظ برقم التتبع بعد نجاح العملية.', Icons.fact_check_outlined),
+    ('المتابعة والإشعارات', 'تابع حالة البلاغ وسجل التحديثات، وستصلك إشعارات عند حدوث تغيير.', Icons.notifications_active_outlined),
   ];
 
   @override
@@ -54,7 +35,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _finishOnboarding() {
+  Future<void> _finishOnboarding() async {
+    await const SecureTokenStorage().saveOnboardingCompleted();
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),

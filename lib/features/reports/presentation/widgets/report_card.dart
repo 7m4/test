@@ -1,4 +1,4 @@
-// عنصر عرض قابل لإعادة الاستخدام ضمن بلاغات المواطن؛ يستقبل مدخلاته عبر Constructor.
+// عنصر عرض قابل لإعادة الاستخدام ضمن بلاغات المواطن.
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';
@@ -6,19 +6,21 @@ import 'package:fix_my_city_ui/core/theme/app_radius.dart';
 import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
 import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
 import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
-import 'package:fix_my_city_ui/core/widgets/app_card.dart';
 import 'package:fix_my_city_ui/core/utilities/getters.dart';
+import 'package:fix_my_city_ui/core/widgets/app_card.dart';
 
 class ReportCard extends StatelessWidget {
   const ReportCard({required this.report, this.onTap, super.key});
   final Map<String, dynamic> report;
   final VoidCallback? onTap;
 
-  String get _statusLabel => Getters.reportStatusLabel(report['status']);
-  Color get _statusColor => Getters.reportStatusColors(report['status']).$1;
-
   @override
   Widget build(BuildContext context) {
+    final status = report['status'];
+    final statusId = Getters.reportStatusId(status) ?? -1;
+    final statusLabel = Getters.reportStatusLabel(status);
+    final statusColor = Getters.getChipColorByStatusId(statusId).$1;
+
     return AppCard(
       padding: EdgeInsets.zero,
       child: InkWell(
@@ -41,22 +43,12 @@ class ReportCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.gap9,
-                      vertical: AppSpacing.gap5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _statusColor.withValues(alpha: .09),
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Text(
-                      _statusLabel,
-                      style: TextStyle(
-                        color: _statusColor,
-                        fontSize: AppFontSizes.micro,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  Text(
+                    statusLabel,
+                    style: TextStyle(
+                      color: statusColor,
+                      fontSize: AppFontSizes.micro,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],

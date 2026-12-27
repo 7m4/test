@@ -13,12 +13,8 @@ import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_ui/core/widgets/app_card.dart';
 
 class ReportPhotoCard extends StatelessWidget {
-  const ReportPhotoCard({
-    super.key,
-    required this.photo,
-    required this.onChoosePhoto,
-    required this.onRemove,
-  });
+  const ReportPhotoCard({super.key, required this.photo,
+    required this.onChoosePhoto, required this.onRemove});
 
   final XFile? photo;
   final ValueChanged<ImageSource> onChoosePhoto;
@@ -29,9 +25,7 @@ class ReportPhotoCard extends StatelessWidget {
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: AppSizes.reportUploadHeight - 2 * AppSpacing.md,
-        ),
+        constraints: const BoxConstraints(minHeight: AppSizes.reportUploadHeight - 2 * AppSpacing.md),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -42,19 +36,12 @@ class ReportPhotoCard extends StatelessWidget {
                   children: [
                     _CameraIllustration(),
                     SizedBox(height: AppSpacing.md),
-                    Text(
-                      'اختر صورة من جهازك',
-                      style: TextStyle(
-                        color: AppColors.navy,
-                        fontSize: AppFontSizes.bodyCompact,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    Text('اختر صورة من جهازك', style: TextStyle(
+                      color: AppColors.navy, fontSize: AppFontSizes.bodyCompact,
+                      fontWeight: FontWeight.w600,
+                    )),
                     SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'أو التقط صورة بالكاميرا',
-                      style: AppTextStyles.reportBody,
-                    ),
+                    Text('أو التقط صورة بالكاميرا', style: AppTextStyles.reportBody),
                     SizedBox(height: AppSpacing.md),
                     Text('JPG أو PNG', style: AppTextStyles.reportLabel),
                   ],
@@ -63,19 +50,12 @@ class ReportPhotoCard extends StatelessWidget {
             ] else ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.md),
-                child: Image.file(
-                  File(photo!.path),
-                  height: AppSizes.size190,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
+                child: Image.file(File(photo!.path), height: AppSizes.size190,
+                  width: double.infinity, fit: BoxFit.cover),
               ),
               const SizedBox(height: AppSpacing.sm),
               const Text('تم اختيار الصورة', style: AppTextStyles.reportValue),
-              TextButton(
-                onPressed: onRemove,
-                child: const Text('إزالة الصورة'),
-              ),
+              TextButton(onPressed: onRemove, child: const Text('إزالة الصورة')),
             ],
           ],
         ),
@@ -105,8 +85,7 @@ class _CameraIllustration extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               Positioned(
-                top: 0,
-                left: AppSpacing.gap18,
+                top: 0, left: AppSpacing.gap18,
                 child: Container(
                   width: AppSizes.reportCameraTopWidth,
                   height: AppSizes.reportCameraTopHeight,
@@ -129,12 +108,8 @@ class _CameraIllustration extends StatelessWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        SvgPicture.asset(
-                          'assets/figma/report_creation/camera_lens_outer.svg',
-                        ),
-                        SvgPicture.asset(
-                          'assets/figma/report_creation/camera_lens_inner.svg',
-                        ),
+                        SvgPicture.asset('assets/figma/report_creation/camera_lens_outer.svg'),
+                        SvgPicture.asset('assets/figma/report_creation/camera_lens_inner.svg'),
                       ],
                     ),
                   ),

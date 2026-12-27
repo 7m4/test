@@ -8,7 +8,7 @@ class ReportListItemRow extends StatelessWidget {
   final String issueType;
   final String trackingNumber;
   final String dateTime;
-  final String status;
+  final int status;
   final VoidCallback? onTap;
 
   const ReportListItemRow({
@@ -23,7 +23,7 @@ class ReportListItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusValue = Getters.reportStatusLabel(status);
-    final (color, background) = Getters.reportStatusColors(status);
+    final (color, background) = Getters.getChipColorByStatusId(status);
 
     return InkWell(
       onTap: onTap,
@@ -35,9 +35,7 @@ class ReportListItemRow extends StatelessWidget {
               issueType,
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
-
             const SizedBox(height: AppSpacing.gap10),
-
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -49,10 +47,8 @@ class ReportListItemRow extends StatelessWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: AppSpacing.gap10),
-
-            Text(dateTime.toString()),
+            Text(dateTime),
           ],
         ),
       ),

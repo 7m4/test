@@ -10,24 +10,12 @@ class ReportActionLabel extends StatelessWidget {
   final String label;
   final Color color;
   @override
-  Widget build(BuildContext context) => Text(
-    label,
-    textAlign: TextAlign.right,
-    style: TextStyle(
-      color: color,
-      fontSize: AppFontSizes.bodySmall,
-      fontWeight: FontWeight.bold,
-    ),
-  );
+  Widget build(BuildContext context) => Text(label, textAlign: TextAlign.right,
+    style: TextStyle(color: color, fontSize: AppFontSizes.bodySmall, fontWeight: FontWeight.bold));
 }
 
 InputDecoration reportActionDecoration({String? hint, bool error = false}) =>
-    InputDecoration(
-      hintText: hint,
-      enabledBorder: error
-          ? OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: const BorderSide(color: AppColors.error, width: 1.4),
-            )
-          : null,
-    );
+    InputDecoration(hintText: hint, enabledBorder: error ? OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderSide: const BorderSide(color: AppColors.error, width: 1.4),
+    ) : null);

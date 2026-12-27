@@ -1,9 +1,10 @@
-// إدارة تحميل الإشعارات التجريبية وعرضها والانتقال إلى تفاصيل البلاغ.
+// إدارة تحميل الإشعارات وعرضها والانتقال إلى تفاصيل البلاغ.
 import 'package:fix_my_city_ui/core/theme/app_text_styles.dart';
 import 'package:fix_my_city_ui/core/widgets/section_title.dart';
 import 'package:fix_my_city_ui/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:fix_my_city_ui/core/network/api_client.dart';
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';
 import 'package:fix_my_city_ui/core/theme/app_sizes.dart';
 import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
@@ -26,8 +27,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   bool _hasMore = true;
   String? _error;
   bool _retryRefresh = false;
-  final List _unreadNotifications = [];
-  final List _readNotifications = [];
+  final List<Map<String, dynamic>> _unreadNotifications = [];
+  final List<Map<String, dynamic>> _readNotifications = [];
 
   @override
   void initState() {
@@ -43,6 +44,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     });
     final page = refresh ? 1 : _page;
     try {
+      // تستدعي الشاشة Repository؛ تفاصيل URL وJSON موجودة في طبقة data.
       final items = await const NotificationsRepository().getNotifications(
         page: page,
         size: _pageSize,
@@ -56,7 +58,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         }
         _items.addAll(items);
         for (final item in items) {
-          if (item['isRead'] == true) {
+          final isRead = item['isRead'] == true;
+          if (isRead) {
             _readNotifications.add(item);
           } else {
             _unreadNotifications.add(item);
@@ -65,15 +68,60 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         _page = page + 1;
         _hasMore = items.length == _pageSize;
       });
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() {
         _retryRefresh = refresh;
-        _error = 'تعذر تحميل الإشعارات التجريبية.';
+        _error = error is ApiException
+            ? error.message
+            : 'تعذر تحميل الإشعارات.';
       });
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+
+  Future<void> _markAsRead(Map<String, dynamic> item) async {
+    if (item['isRead'] == true) return;
+    final id = int.tryParse(item['id']?.toString() ?? '');
+    if (id == null) throw const ApiException('معرّف الإشعار غير صالح.');
+    try {
+      await const NotificationsRepository().markAsRead(id);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      item['isRead'] = true;
+      _unreadNotifications.remove(item);
+      if (!_readNotifications.contains(item)) _readNotifications.insert(0, item);
+    });
+  }
+
+  Future<void> _markAllAsRead() async {
+    if (_unreadNotifications.isEmpty) return;
+    try {
+      await const NotificationsRepository().markAllAsRead();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      for (final item in _unreadNotifications) { item['isRead'] = true; }
+      _readNotifications.insertAll(0, _unreadNotifications);
+      _unreadNotifications.clear();
+    });
   }
 
   @override
@@ -86,10 +134,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           SectionTitle(
-            title: 'مركز الإشعارات',
-            subtitle: 'تابع اخر التحديثات المتعلقة بالبلاغات',
+            title: "مركز الإشعارات",
+            subtitle: "تابع اخر التحديثات المتعلقة بالبلاغات",
           ),
-          const SizedBox(height: AppSpacing.gap10),
+          SizedBox(height: AppSpacing.gap10),
           if (_unreadNotifications.isEmpty && !_loading && _error == null)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
@@ -107,32 +155,42 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
           Row(
             children: [
-              Text('جديد', style: AppTextStyles.reportHeading),
-              const SizedBox(width: AppSpacing.gap10),
+              Text("جديد", style: AppTextStyles.reportHeading),
+              SizedBox(width: AppSpacing.gap10),
               Text(
-                'لديك ${_unreadNotifications.length} غير مقروءة',
+                "لديك ${_unreadNotifications.length} غير مقروءة",
                 style: AppTextStyles.fieldHint,
               ),
+              const Spacer(),
+              if (_unreadNotifications.isNotEmpty)
+                TextButton(onPressed: _markAllAsRead, child: const Text('تعليم الكل كمقروء')),
             ],
           ),
-          const SizedBox(height: AppSpacing.gap15),
+          SizedBox(height: AppSpacing.gap15),
+
           for (final item in _unreadNotifications)
             Column(
               children: [
                 NotificationRow(
                   item: item,
                   organizationMode: widget.organizationMode,
+                  onMarkRead: () => _markAsRead(item),
                 ),
-                const SizedBox(height: AppSpacing.gap7),
+                SizedBox(height: AppSpacing.gap7),
               ],
             ),
           Row(
             children: [
-              Text('مقروءة', style: AppTextStyles.reportHeading),
-              const SizedBox(width: AppSpacing.gap10),
+              Text("مقروءة", style: AppTextStyles.reportHeading),
+              SizedBox(width: AppSpacing.gap10),
+              // Text(
+              //   "لديك ${_items.length} غير مقروءة",
+              //   style: AppTextStyles.fieldHint,
+              // ),
             ],
           ),
-          const SizedBox(height: AppSpacing.gap35),
+          SizedBox(height: AppSpacing.gap35),
+
           if (_readNotifications.isEmpty && !_loading && _error == null)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
@@ -143,6 +201,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ],
               ),
             ),
+
           for (final item in _readNotifications)
             Column(
               children: [
@@ -150,9 +209,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   item: item,
                   organizationMode: widget.organizationMode,
                 ),
-                const SizedBox(height: AppSpacing.gap7),
+                SizedBox(height: AppSpacing.gap7),
               ],
             ),
+
           if (_loading) const Center(child: CircularProgressIndicator()),
           if (_error != null) ...[
             Text(_error!, textAlign: TextAlign.center),

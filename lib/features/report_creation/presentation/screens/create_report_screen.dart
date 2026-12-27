@@ -56,18 +56,10 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('إلغاء البلاغ؟'),
-        content: const Text(
-          'ستفقد البيانات التي أدخلتها إذا عدت إلى الرئيسية.',
-        ),
+        content: const Text('ستفقد البيانات التي أدخلتها إذا عدت إلى الرئيسية.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('متابعة البلاغ'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('إلغاء البلاغ'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('متابعة البلاغ')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('إلغاء البلاغ')),
         ],
       ),
     );
@@ -99,8 +91,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
       // في حال فشل الطلب تبقى المسودة كما هي ليتمكن المستخدم من المحاولة.
       setState(() => _sending = false);
     }
@@ -112,27 +105,15 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     if (index != _step) return const SizedBox.shrink();
     switch (index) {
       case 0:
-        return LocationConfirmationScreen(
-          draft: _draft,
-          onNext: _next,
-          onBack: _back,
-        );
+        return LocationConfirmationScreen(draft: _draft, onNext: _next, onBack: _back);
       case 1:
-        return DepartmentSelectionScreen(
-          draft: _draft,
-          onNext: _next,
-          onBack: _back,
-        );
+        return DepartmentSelectionScreen(draft: _draft, onNext: _next, onBack: _back);
       case 2:
         return IssueTypeScreen(draft: _draft, onNext: _next, onBack: _back);
       case 3:
         return ImageUploadScreen(draft: _draft, onNext: _next, onBack: _back);
       case 4:
-        return ProblemDescriptionScreen(
-          draft: _draft,
-          onNext: _next,
-          onBack: _back,
-        );
+        return ProblemDescriptionScreen(draft: _draft, onNext: _next, onBack: _back);
       case 5:
         return ReportSummaryScreen(
           draft: _draft,
@@ -158,8 +139,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       },
       child: PageView.builder(
         controller: _pageController,
-        physics:
-            const NeverScrollableScrollPhysics(), // لا نتجاوز التحقق بالسحب.
+        physics: const NeverScrollableScrollPhysics(), // لا نتجاوز التحقق بالسحب.
         itemCount: _lastStep + 1,
         itemBuilder: (context, index) => _buildStep(index),
       ),

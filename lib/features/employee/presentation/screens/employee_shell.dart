@@ -1,20 +1,19 @@
 // واجهة مسؤول المؤسسة؛ تنظم التبويبات وإجراءات الحساب والتنقل.
 import 'package:material_ui/material_ui.dart';
-import 'package:fix_my_city_ui/core/utilities/getters.dart';
 import 'package:latlong2/latlong.dart';
-
-import 'package:fix_my_city_ui/features/admin/data/models/admin_models.dart';
-import 'package:fix_my_city_ui/features/admin/presentation/screens/reports_map_screen.dart';
 
 import 'package:fix_my_city_ui/features/home/presentation/screens/profile_screen.dart';
 import 'package:fix_my_city_ui/features/employee/presentation/screens/duplicate_reports_screen.dart';
 import 'package:fix_my_city_ui/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:fix_my_city_ui/features/employee/presentation/screens/update_report_status_screen.dart';
-import 'package:fix_my_city_ui/features/employee/data/employee_reports_data.dart';
+import 'package:fix_my_city_ui/features/employee/data/sample_report.dart';
 import 'package:fix_my_city_ui/repositories/organization_reports_repository.dart';
-import 'package:fix_my_city_ui/repositories/reports_repository.dart' as shared;
+import 'package:fix_my_city_ui/repositories/reports_repository.dart'
+    as shared;
+import 'package:fix_my_city_ui/features/reports/data/models/report_statistics.dart';
 import 'package:fix_my_city_ui/core/theme/app_colors.dart';
 import 'package:fix_my_city_ui/features/employee/presentation/screens/manager_dashboard_screen.dart';
+import 'package:fix_my_city_ui/features/employee/presentation/screens/department_reports_map_screen.dart';
 import 'package:fix_my_city_ui/features/employee/presentation/screens/report_details_screen.dart';
 import 'package:fix_my_city_ui/features/employee/presentation/screens/transfer_report_screen.dart';
 import 'package:fix_my_city_ui/core/theme/app_spacing.dart';
@@ -38,23 +37,18 @@ class _EmployeeShellState extends State<EmployeeShell> {
   final Map<int, String> _knownIssues = {};
 
   final _repository = const OrganizationReportRepository();
+  late Future<ReportStatistics> _statistics;
   final List<SampleReport> _reports = [];
-
-  // بيانات الخريطة مستقلة عن فلاتر لوحة القسم.
-  final List<CityReport> _mapReports = [];
-  int? _mapStatus;
-  bool _mapLoading = false;
-  String? _mapError;
-  int _mapRevision = 0;
-  static const _mapPageSize = 20;
   bool _loading = true;
   String? _error;
   int _page = 1;
+  int _reportsRevision = 0;
   bool _hasMore = true;
 
   @override
   void initState() {
     super.initState();
+    _statistics = const shared.ReportRepository().getOrganizationStatistics();
     _loadReports();
   }
 
@@ -62,12 +56,14 @@ class _EmployeeShellState extends State<EmployeeShell> {
     Map<String, dynamic> row, {
     List<String> history = const [],
   }) {
-    final label = Getters.reportStatusLabel(row['status']);
+    final label = shared.reportStatusLabel(row['status']);
     return SampleReport(
       id: row['id'].toString(),
       trackingNumber: row['trackingNumber']?.toString(),
-      title: (row['issueTypeName'] ?? 'بلاغ رقم ${row['trackingNumber']}')
-          .toString(),
+      title:
+          (row['issueTypeName'] ??
+                  'نوع المشكلة ${row['issueType'] ?? 'غير محدد'}')
+              .toString(),
       description: (row['description'] ?? '').toString(),
       location: row['latitude'] == null
           ? 'غير متاح'
@@ -81,168 +77,70 @@ class _EmployeeShellState extends State<EmployeeShell> {
       status: label == 'قيد التنفيذ' ? 'قيد العمل' : label,
       department: row['organizationName'] is String
           ? row['organizationName'] as String
-          : 'المؤسسة الحالية',
+          : row['organizationName'] == null
+          ? 'المؤسسة الحالية'
+          : 'المؤسسة رقم ${row['organizationName']}',
       lastUpdated: (row['updatedAt'] ?? '').toString(),
       actionHistory: List.of(history),
+      latitude: double.tryParse('${row['latitude']}'),
+      longitude: double.tryParse('${row['longitude']}'),
     );
   }
 
   Future<void> _loadReports({bool next = false}) async {
+    final revision = ++_reportsRevision;
+    final page = next ? _page + 1 : 1;
     setState(() {
       _loading = true;
       _error = null;
     });
-
     try {
-      final page = next ? _page + 1 : 1;
-
       final rows = await _repository.list(
         page: page,
         status: _statusFilter,
         issueTypeIds: _issueFilters.toList(),
       );
-
-      if (!mounted) return;
-
+      if (!mounted || revision != _reportsRevision) return;
       setState(() {
         if (!next) _reports.clear();
-
         _reports.addAll(rows.map((row) => _fromJson(row)));
-
         for (final row in rows) {
-          final id = int.tryParse('${row['issueTypeId']}');
-
-          if (id != null) {
+          final id = int.tryParse('${row['issueType']}');
+          if (id != null)
             _knownIssues.putIfAbsent(
               id,
               () => row['issueTypeName']?.toString() ?? 'نوع المشكلة $id',
             );
-          }
         }
-
         _page = page;
         _hasMore = rows.length == 20;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  // تحويل بيانات الـ Backend إلى نموذج الخريطة المشتركة.
-  CityReport _mapReportFromJson(Map<String, dynamic> row) {
-    final lat = double.tryParse('${row['latitude']}');
-    final lon = double.tryParse('${row['longitude']}');
-    final hasLocation =
-        lat != null &&
-        lon != null &&
-        lat.isFinite &&
-        lon.isFinite &&
-        lat.abs() <= 90 &&
-        lon.abs() <= 180;
-
-    return CityReport(
-      row['id'].toString(),
-      (row['issueTypeName'] ?? 'بلاغ رقم ${row['trackingNumber'] ?? row['id']}')
-          .toString(),
-      row['organizationName']?.toString() ?? 'المؤسسة الحالية',
-      Getters.reportStatusLabel(row['status']),
-      hasLocation ? '$lat, $lon' : 'غير متاح',
-      row['createdAt']?.toString() ?? '',
-      latitude: hasLocation ? lat : null,
-      longitude: hasLocation ? lon : null,
-    );
-  }
-
-  // جلب بلاغات المؤسسة فقط من المستودع الموجود، دون فلترة محلية.
-  Future<void> _loadMapReports() async {
-    final revision = ++_mapRevision;
-    final status = _mapStatus;
-
-    setState(() {
-      _mapLoading = true;
-      _mapError = null;
-      _mapReports.clear();
-    });
-
-    try {
-      final reports = <CityReport>[];
-      final ids = <String>{};
-      int page = 1;
-
-      while (true) {
-        final rows = await _repository.list(
-          page: page,
-          size: _mapPageSize,
-          status: status,
-        );
-
-        if (!mounted || revision != _mapRevision) return;
-
-        final previousCount = reports.length;
-        for (final row in rows) {
-          final id = row['id']?.toString();
-          if (id == null || id.isEmpty || !ids.add(id)) continue;
-          reports.add(_mapReportFromJson(row));
-        }
-
-        if (rows.length < _mapPageSize) break;
-
-        // منع التكرار بلا نهاية إذا لم يحترم الخادم رقم الصفحة.
-        if (reports.length == previousCount) {
-          throw StateError('تعذر تحميل الصفحة التالية من البلاغات.');
-        }
-
-        page++;
-      }
-
-      setState(() {
-        _mapReports.addAll(reports);
-      });
-    } catch (error) {
-      if (mounted && revision == _mapRevision) {
-        setState(() => _mapError = error.toString());
+      if (mounted && revision == _reportsRevision) {
+        setState(() => _error = e.toString());
       }
     } finally {
-      if (mounted && revision == _mapRevision) {
-        setState(() => _mapLoading = false);
+      if (mounted && revision == _reportsRevision) {
+        setState(() => _loading = false);
       }
     }
   }
 
-  void _selectTab(int index) {
-    final changed = _tab != index;
-
-    setState(() {
-      _tab = index;
-      _selectedReport = null;
-      _selectedDetails = null;
-    });
-
-    if (changed && index == 1) {
-      _loadMapReports();
-    }
-  }
-
-  Future<void> _openReport(SampleReport report) => _openReportById(report.id);
-
-  Future<void> _openMapReport(CityReport report) => _openReportById(report.id);
-
-  Future<void> _openReportById(String reportId) async {
+  Future<void> _openReport(SampleReport report) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final detail = await _repository.details(reportId);
-      final history = await _repository.history(reportId);
+      final detail = await _repository.details(report.id);
+      final history = await _repository.history(report.id);
       int? potentialCount;
-      if (Getters.reportStatusLabel(detail['status']) == 'جديد' &&
+      if (shared.reportStatusLabel(detail['status']) == 'جديد' &&
           detail['linkedToReportId'] == null &&
           (int.tryParse('${detail['linkedReportsCount']}') ?? 0) == 0) {
         try {
-          potentialCount = (await _repository.duplicates(reportId)).length;
+          potentialCount = (await _repository.potentialDuplicates(report.id))
+              .length;
         } catch (_) {
           // The review screen can retry independently. Do not hide report details.
         }
@@ -254,7 +152,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
           history: history
               .map(
                 (row) =>
-                    '${row['actionDate']} · ${Getters.reportStatusLabel(row['newStatus'])} · ${row['updateNotes'] ?? ''}',
+                    '${row['actionDate']} · ${shared.reportStatusLabel(row['newStatus'])} · ${row['updateNotes'] ?? ''}',
               )
               .toList(),
         );
@@ -282,8 +180,6 @@ class _EmployeeShellState extends State<EmployeeShell> {
 
   Future<void> _refreshAfterChange(SampleReport report) async {
     await _loadReports();
-    if (!mounted) return;
-    if (_tab == 1) await _loadMapReports();
     if (mounted) await _openReport(report);
   }
 
@@ -366,7 +262,6 @@ class _EmployeeShellState extends State<EmployeeShell> {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('تم تحويل البلاغ.')));
       await _loadReports();
-      if (mounted && _tab == 1) await _loadMapReports();
     } catch (error) {
       if (mounted) {
         final message = error is StateError ? error.message : error.toString();
@@ -386,29 +281,22 @@ class _EmployeeShellState extends State<EmployeeShell> {
           Expanded(
             child: ManagerDashboardScreen(
               reports: _reports,
-
               selectedStatus: _statusFilter,
-
               onStatusSelected: (status) {
                 _statusFilter = status;
                 _loadReports();
               },
-
               issueTypes: _knownIssues,
-
               selectedIssues: _issueFilters,
-
               onIssuesSelected: (ids) {
                 _issueFilters = ids;
                 _loadReports();
               },
-
               onRefresh: _loading ? null : () => _loadReports(),
-
               onReportTap: _openReport,
+              statistics: _statistics,
             ),
           ),
-
           if (_hasMore && _reports.isNotEmpty)
             TextButton(
               onPressed: _loading ? null : () => _loadReports(next: true),
@@ -416,28 +304,13 @@ class _EmployeeShellState extends State<EmployeeShell> {
             ),
         ],
       ),
-      Column(
-        children: [
-          if (_mapLoading) const LinearProgressIndicator(),
-          if (_mapError != null)
-            TextButton(
-              onPressed: _loadMapReports,
-              child: const Text('تعذر تحميل البلاغات - إعادة المحاولة'),
-            ),
-          Expanded(
-            child: ReportsMapScreen(
-              reports: _mapReports,
-              departments: const [],
-              departmentMode: true,
-              available: !_mapLoading && _mapError == null,
-              onReportTap: _openMapReport,
-              onStatusChanged: (status) {
-                _mapStatus = status;
-                _loadMapReports();
-              },
-            ),
-          ),
-        ],
+      DepartmentReportsMapScreen(
+        reports: _reports,
+        onReportTap: _openReport,
+        hasMore: _hasMore,
+        onLoadMore: _hasMore && !_loading
+            ? () => _loadReports(next: true)
+            : null,
       ),
       const NotificationsScreen(organizationMode: true),
       const ProfileScreen(),
@@ -453,31 +326,23 @@ class _EmployeeShellState extends State<EmployeeShell> {
             child: Scaffold(
               backgroundColor: AppColors.background,
               body: SafeArea(
-                child: IndexedStack(
-                  index: _loading
-                      ? 4
-                      : _error != null
-                      ? 5
-                      : _selectedReport != null
-                      ? 6
-                      : _tab,
-                  children: [
-                    ...pages,
-                    const Center(child: CircularProgressIndicator()),
-                    Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(_error ?? ''),
-                          TextButton(
-                            onPressed: () => _loadReports(),
-                            child: const Text('إعادة المحاولة'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (_selectedReport != null)
-                      ReportDetailsScreen(
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _error != null
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(_error!),
+                            TextButton(
+                              onPressed: () => _loadReports(),
+                              child: const Text('إعادة المحاولة'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : _selectedReport != null
+                    ? ReportDetailsScreen(
                         report: _selectedReport!,
                         reportData: _selectedDetails!,
                         onBack: () => setState(() {
@@ -502,14 +367,17 @@ class _EmployeeShellState extends State<EmployeeShell> {
                             : null,
                         potentialCount: _potentialCount,
                       )
-                    else
-                      const SizedBox.shrink(),
-                  ],
-                ),
+                    : IndexedStack(index: _tab, children: pages),
               ),
               bottomNavigationBar: NavigationBar(
                 selectedIndex: _tab,
-                onDestinationSelected: _selectTab,
+                onDestinationSelected: (index) {
+                  setState(() {
+                    _tab = index;
+                    _selectedReport = null;
+                    _selectedDetails = null;
+                  });
+                },
                 destinations: const [
                   NavigationDestination(
                     icon: Icon(Icons.home_outlined),

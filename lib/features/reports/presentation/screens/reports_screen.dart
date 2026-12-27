@@ -22,8 +22,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_onStateChanged);
     _scrollController.addListener(_onScroll);
     _controller.refresh();
+  }
+
+  void _onStateChanged() {
+    if (mounted) setState(() {});
   }
 
   void _onScroll() {
@@ -45,40 +50,30 @@ class _ReportsScreenState extends State<ReportsScreen> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _controller.removeListener(_onStateChanged);
     _controller.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _controller,
-    builder: (context, child) {
-      return Scaffold(
-        appBar: AppHeader(
-          title: 'بلاغاتي',
-          showBackButton: false,
-          actions: [
-            IconButton(
-              tooltip: 'تحديث البلاغات',
-              onPressed: _controller.isInitialLoading
-                  ? null
-                  : _controller.refresh,
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
-        ),
-        body: _controller.isInitialLoading
-            ? const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: AppSpacing.md),
-                    Text('جاري تحميل بلاغاتك...'),
-                  ],
-                ),
-              )
-            : _controller.initialError != null
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppHeader(title: 'بلاغاتي', showBackButton: false, actions: [
+      IconButton(
+        tooltip: 'تحديث البلاغات',
+        onPressed: _controller.isInitialLoading ? null : _controller.refresh,
+        icon: const Icon(Icons.refresh),
+      ),
+    ]),
+    body: _controller.isInitialLoading
+        ? const Center(child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: AppSpacing.md),
+              Text('جاري تحميل بلاغاتك...'),
+            ],
+          ))
+        : _controller.initialError != null
             ? AppMessageState(
                 icon: Icons.wifi_off_outlined,
                 title: 'تعذر تحميل البلاغات',
@@ -87,23 +82,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 onAction: _controller.refresh,
               )
             : _controller.reports.isEmpty
-            ? AppMessageState(
-                icon: Icons.assignment_outlined,
-                title: 'لا توجد بلاغات حتى الآن',
-                description: 'عندما ترسل بلاغاً جديداً سيظهر هنا.',
-                actionLabel: 'تحديث',
-                onAction: _controller.refresh,
-              )
-            : ReportsList(
-                reports: _controller.reports,
-                controller: _scrollController,
-                onRefresh: _controller.refresh,
-                isLoadingMore: _controller.isLoadingMore,
-                hasMore: _controller.hasMore,
-                loadMoreError: _controller.loadMoreError,
-                onLoadMore: _controller.retryLoadMore,
-              ),
-      );
-    },
+                ? AppMessageState(
+                    icon: Icons.assignment_outlined,
+                    title: 'لا توجد بلاغات حتى الآن',
+                    description: 'عندما ترسل بلاغاً جديداً سيظهر هنا.',
+                    actionLabel: 'تحديث',
+                    onAction: _controller.refresh,
+                  )
+                : ReportsList(
+                    reports: _controller.reports,
+                    controller: _scrollController,
+                    onRefresh: _controller.refresh,
+                    isLoadingMore: _controller.isLoadingMore,
+                    hasMore: _controller.hasMore,
+                    loadMoreError: _controller.loadMoreError,
+                    onLoadMore: _controller.retryLoadMore,
+                  ),
   );
 }

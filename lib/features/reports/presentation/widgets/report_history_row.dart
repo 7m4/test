@@ -11,12 +11,18 @@ class ReportHistoryRow extends StatelessWidget {
   final String date;
   final String? note;
 
-  const new({super.key, required this.status, required this.date, this.note});
+  const ReportHistoryRow({
+    super.key,
+    required this.status,
+    required this.date,
+    this.note,
+  });
 
   @override
   Widget build(BuildContext context) {
-    var (color, background) = Getters.getChipColorByStatusId(status);
+    final (color, background) = Getters.getChipColorByStatusId(status);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -29,37 +35,33 @@ class ReportHistoryRow extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: AppSpacing.gap10),
+        const SizedBox(height: AppSpacing.gap10),
         Container(
-          padding: EdgeInsets.all(AppSpacing.gap7),
-          decoration: (status == 4)
+          padding: const EdgeInsets.all(AppSpacing.gap7),
+          decoration: status == 5
               ? BoxDecoration(
                   color: AppColors.errorLight,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 )
               : null,
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "الملاحظات:",
-                    style: const TextStyle(
-                      color: AppColors.text,
-                      fontSize: AppFontSizes.bodySmall,
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.gap3),
-                  Text(
-                    note ?? "لا توجد ملاحظات",
-                    style: const TextStyle(
-                      color: AppColors.navy,
-                      fontWeight: FontWeight.w600,
-                      height: 1.6,
-                    ),
-                  ),
-                ],
+              const Text(
+                'الملاحظات:',
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: AppFontSizes.bodySmall,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.gap3),
+              Text(
+                note ?? 'لا توجد ملاحظات',
+                style: const TextStyle(
+                  color: AppColors.navy,
+                  fontWeight: FontWeight.w600,
+                  height: 1.6,
+                ),
               ),
             ],
           ),
